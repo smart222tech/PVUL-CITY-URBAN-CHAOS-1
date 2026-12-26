@@ -1,0 +1,40 @@
+# Roadmap
+
+## Build 001 — City Foundation (current)
+- [x] Playable character and camera
+- [x] Procedural city block and collision
+- [x] Ten drivable vehicles
+- [x] Touch controls and HUD
+- [x] Basic pedestrians
+- [x] First mission loop and reward
+- [ ] Verified Android APK (requires Godot export environment)
+
+## Build 002 — Vehicle & Traffic
+- [ ] Vehicle handling profiles, damage states and repair
+- [ ] Road graph, lane following and traffic lights
+- [ ] Improved pedestrian navigation and crowd avoidance
+
+## Build 003 — Police & Wanted
+- [ ] Wanted heat and detection
+- [ ] Police patrol, pursuit, search and roadblocks
+- [ ] Arrest and respawn loop
+
+## Build 004 — Combat & Pickups
+- [ ] Weapons, aiming, ammunition and damage
+- [ ] Health, armor and pickup system
+
+## Build 005 — Gangs & Missions
+- [ ] Three original factions and territories
+- [ ] Independent faction reputation
+- [ ] Mission framework, phone missions and objective chains
+
+## Build 006 — World & Progression
+- [ ] Additional districts
+- [ ] Full map, garages, shops and side activities
+- [ ] Save/load and progression
+
+## Build 007 — Polish
+- [ ] Audio and original radio stations
+- [ ] Improved assets, lighting and weather
+- [ ] Localization: English, German, Russian, Ukrainian
+- [ ] Performance profiling and device QA
