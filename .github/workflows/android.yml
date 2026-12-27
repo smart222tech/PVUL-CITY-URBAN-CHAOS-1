@@ -1,1 +1,22 @@
 
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o PVUL_City_Build001_fix.zip -d game
+          mkdir -p ~/.config/godot ~/.local/share/godot/export_templates game/build
+          cp -r /root/.config/godot/. ~/.config/godot/
+          cp -r /root/.local/share/godot/export_templates/. ~/.local/share/godot/export_templates/
+          cd game
+          godot --headless --import
+          godot --headless --export-debug "Android" build/pvul.apk
+          test -f build/pvul.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pvul-apk
+          path: game/build/pvul.apk
