@@ -38,3 +38,9 @@
 - [ ] Improved assets, lighting and weather
 - [ ] Localization: English, German, Russian, Ukrainian
 - [ ] Performance profiling and device QA
+
+## Build 002 progress
+- [x] Ambient route traffic prototype
+- [x] Local pedestrian wandering
+- [ ] Traffic signals and intersection arbitration
+- [ ] Physical traffic collisions and Android playtest
