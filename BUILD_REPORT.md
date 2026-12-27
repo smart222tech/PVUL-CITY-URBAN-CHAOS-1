@@ -37,3 +37,14 @@ Source project packaged. APK/AAB not generated or claimed.
 
 ## 8. Next cycle
 Build 002: vehicle tuning, road graph, lane-following traffic, traffic lights and improved pedestrian navigation.
+
+## Build 002 — Living City
+1. Build: 002.
+2. Features: nine ambient route cars and bounded pedestrian wandering.
+3. Files: traffic.gd, pedestrian.gd, world.gd, project.godot, main.tscn, smoke_test.gd.
+4. Architecture: separate ambient traffic component.
+5. Tests: source review only; Godot runtime and Android export not verified.
+6. Limitations: traffic is non-physical; no signals or intersection arbitration.
+7. Status: ready for engine validation, not a verified APK.
+8. Next: lane intersections, traffic lights, pedestrian sidewalks.
+9. Credit: Vibe-coded by PVUL.
