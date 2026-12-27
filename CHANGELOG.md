@@ -8,3 +8,7 @@
 - Added wandering pedestrian NPCs.
 - Added first telephone-booth mission and package delivery reward.
 - Added HUD, pause control, project documentation and Android CI workflow.
+
+## Build 002 — Living City
+- Added nine ambient vehicles following rectangular road routes.
+- Added local pedestrian wandering and corrected root resource paths.
