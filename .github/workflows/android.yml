@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          unzip -o PVUL_City_Build001_fix.zip -d game
+          unzip -o "$(ls PVUL_City_Stage*.zip | sort -V | tail -1)" -d game
           mkdir -p ~/.config/godot ~/.local/share/godot/export_templates game/build
           cp -r /root/.config/godot/. ~/.config/godot/
           cp -r /root/.local/share/godot/export_templates/. ~/.local/share/godot/export_templates/
