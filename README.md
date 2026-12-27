@@ -69,3 +69,6 @@ pvul_city/
 ├── DEVELOPMENT_STATUS.md
 └── BUILD_REPORT.md
 ```
+
+## Build 002 — Living City
+Ambient cars follow nine rectangular routes along the road grid. Pedestrians wander locally. Traffic is currently visual and stops near the player; traffic lights and full collision are future work. Root resource paths were corrected to match the repository layout. Engine and Android validation are still required.
