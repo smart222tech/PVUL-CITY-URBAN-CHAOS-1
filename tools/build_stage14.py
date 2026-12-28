@@ -105,7 +105,7 @@ func animate_humanoid(model: Node3D, phase: float, amount: float) -> void:
 '''
     replace_once(f, "func mat(c: Color) -> StandardMaterial3D:\n", helper + "func mat(c: Color) -> StandardMaterial3D:\n")
     replace_once(f,
-        '\tif joy.length() > 0.1:\n\t\t\tplayer.rotation.y = atan2(-joy.x, -joy.y)\n\t\tplayer.move_and_slide()\n\t\tplayer.position.y = 0\n',
+        '\t\tif joy.length() > 0.1:\n\t\t\tplayer.rotation.y = atan2(-joy.x, -joy.y)\n\t\tplayer.move_and_slide()\n\t\tplayer.position.y = 0\n',
         '\t\tif joy.length() > 0.1:\n\t\t\tplayer.rotation.y = atan2(-joy.x, -joy.y)\n\t\tplayer.move_and_slide()\n\t\tplayer.position.y = 0\n\t\twalk_phase += delta * (8.0 if joy.length() > 0.1 else 2.0)\n\t\tanimate_humanoid(player_model, walk_phase, joy.length())\n')
     replace_once(f,
         '\t\tmats[c].albedo_color = c\n',
