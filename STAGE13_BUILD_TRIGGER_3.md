@@ -1,1 +1,0 @@
-Temporary retry trigger after GDScript patch indentation fix.
