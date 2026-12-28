@@ -24,9 +24,19 @@ jobs:
           cp -r /root/.config/godot/. ~/.config/godot/
           cp -r /root/.local/share/godot/export_templates/. ~/.local/share/godot/export_templates/
           cd game
+          test -f main.tscn
+          grep -q 'run/main_scene="res://main.tscn"' project.godot
           godot --headless --import
-          godot --headless --editor --quit
-          godot --headless --quit-after 5
+          godot --headless --editor --quit 2>&1 | tee /tmp/godot-editor.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource" /tmp/godot-editor.log; then
+            echo "GDScript editor validation failed"
+            exit 1
+          fi
+          godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-runtime.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource" /tmp/godot-runtime.log; then
+            echo "Runtime scene validation failed"
+            exit 1
+          fi
       - name: Export Android APK and package source
         run: |
           set -eu
