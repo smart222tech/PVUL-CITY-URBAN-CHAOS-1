@@ -1,4 +1,4 @@
-name: PVUL City Stage 14 Android Build
+name: PVUL City Stage 14.1 Android Build
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -8,7 +8,7 @@ jobs:
     container: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Build Stage 13 audio baseline and apply Stage 14 upgrades
+      - name: Build Stage 13 audio baseline and apply Stage 14.1 upgrades
         run: |
           set -eu
           python3 --version || (apt-get update && apt-get install -y python3)
@@ -16,7 +16,7 @@ jobs:
           mkdir -p game
           unzip -q PVUL_City_Stage12.zip -d game
           python3 tools/build_stage13.py --project game --assets audio-assets --output /tmp/PVUL_City_Stage13_Source.zip
-          python3 tools/build_stage14.py --project game
+          python3 tools/build_stage14-1.py --project game
       - name: Import assets and validate Godot project
         run: |
           set -eu
@@ -41,11 +41,11 @@ jobs:
         run: |
           set -eu
           cd game
-          godot --headless --export-debug "Android" build/pvul-city-stage14.apk
-          test -s build/pvul-city-stage14.apk
+          godot --headless --export-debug "Android" build/pvul-city-stage14-1-1.apk
+          test -s build/pvul-city-stage14-1-1.apk
           cat >> BUILD_REPORT.md <<'EOF'
 
-          ## Stage 14 CI verification
+          ## Stage 14.1 CI verification
           - Godot headless import completed.
           - Godot editor parse check completed.
           - Headless runtime smoke test completed.
@@ -57,11 +57,11 @@ jobs:
           zip -qr ../PVUL_City_Stage14_Source.zip . -x ".godot/*" "build/*"
       - uses: actions/upload-artifact@v4
         with:
-          name: pvul-city-stage14-apk
-          path: game/build/pvul-city-stage14.apk
+          name: pvul-city-stage14-1-1-apk
+          path: game/build/pvul-city-stage14-1-1.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: pvul-city-stage14-source
+          name: pvul-city-stage14-1-1-source
           path: PVUL_City_Stage14_Source.zip
           if-no-files-found: error
