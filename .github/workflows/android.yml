@@ -44,7 +44,11 @@ jobs:
           set -eu
           cd game
           godot --headless --export-debug "Android" build/pvul-city-stage15.apk
+          godot --headless --export-debug "Android" build/pvul-city-stage15.aab
           test -s build/pvul-city-stage15.apk
+          test -s build/pvul-city-stage15.aab
+          unzip -t build/pvul-city-stage15.apk >/dev/null
+          unzip -t build/pvul-city-stage15.aab >/dev/null
           cat >> BUILD_REPORT.md <<'EOF'
 
           ## Stage 15 CI verification
@@ -52,6 +56,8 @@ jobs:
           - Godot editor parse check completed.
           - Headless runtime smoke test completed.
           - Android debug APK export completed.
+          - Android AAB export completed.
+          - APK and AAB structure and non-zero size verified.
           EOF
           cd ..
           rm -f PVUL_City_Stage15_Source.zip
@@ -66,4 +72,9 @@ jobs:
         with:
           name: pvul-city-stage15-source
           path: PVUL_City_Stage15_Source.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pvul-city-stage15-aab
+          path: game/build/pvul-city-stage15.aab
           if-no-files-found: error
