@@ -127,6 +127,33 @@ def update_metadata(project: Path) -> None:
     text = preset.read_text(encoding="utf-8")
     text = re.sub(r'version/code=\d+', 'version/code=17', text)
     text = re.sub(r'version/name="[^"]*"', 'version/name="0.15.0"', text)
+    if 'name="Android AAB"' not in text:
+        text = text.rstrip() + '''\n\n[preset.1]\n
+name="Android AAB"
+platform="Android"
+runnable=false
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter=""
+exclude_filter=""
+export_path="build/pvul-city-stage15.aab"
+
+[preset.1.options]
+custom_template/debug=""
+custom_template/release=""
+gradle_build/use_gradle_build=true
+gradle_build/export_format=1
+apk_expansion/enable=false
+package/unique_name="com.pvul.cityurbanchaos"
+package/name="PVUL CITY - Urban Chaos"
+version/code=17
+version/name="0.15.0"
+package/allow_backup=true
+package/retain_data_on_uninstall=false
+permissions/internet=false
+permissions/access_network_state=false
+'''
     preset.write_text(text, encoding="utf-8")
 
 

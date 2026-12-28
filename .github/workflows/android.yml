@@ -44,7 +44,7 @@ jobs:
           set -eu
           cd game
           godot --headless --export-debug "Android" build/pvul-city-stage15.apk
-          godot --headless --export-debug "Android" build/pvul-city-stage15.aab
+          godot --headless --export-debug "Android AAB" build/pvul-city-stage15.aab
           test -s build/pvul-city-stage15.apk
           test -s build/pvul-city-stage15.aab
           unzip -t build/pvul-city-stage15.apk >/dev/null

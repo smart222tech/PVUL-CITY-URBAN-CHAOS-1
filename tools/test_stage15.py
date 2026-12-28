@@ -46,6 +46,10 @@ def main() -> None:
             raise SystemExit("Stage 15 main scene path was not repaired")
         if "version/code=17" not in preset:
             raise SystemExit("Stage 15 Android version code was not applied")
+        if 'name="Android AAB"' not in preset:
+            raise SystemExit("Stage 15 AAB export preset was not applied")
+        if "gradle_build/use_gradle_build=true" not in preset:
+            raise SystemExit("Stage 15 AAB Gradle build was not enabled")
 
     print("Stage 15 traffic patch test passed")
 
