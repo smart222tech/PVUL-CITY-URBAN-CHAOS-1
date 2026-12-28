@@ -29,6 +29,8 @@ jobs:
           test -f main.tscn
           mkdir -p android/build
           unzip -q /root/.local/share/godot/export_templates/4.3.stable/android_source.zip -d android/build
+          printf '4.3.stable\n' > android/.build_version
+          : > android/build/.gdignore
           grep -q 'run/main_scene="res://main.tscn"' project.godot
           godot --headless --import
           godot --headless --editor --quit 2>&1 | tee /tmp/godot-editor.log
