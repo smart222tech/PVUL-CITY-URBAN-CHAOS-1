@@ -11,6 +11,7 @@ jobs:
       - name: Build Stage 13 audio baseline and apply Stage 14 upgrades
         run: |
           set -eu
+          python3 --version || (apt-get update && apt-get install -y python3)
           git clone --depth 1 https://github.com/smart222tech/PVUL-GAME-audio-ASSETS.git audio-assets
           mkdir -p game
           unzip -q PVUL_City_Stage12.zip -d game
