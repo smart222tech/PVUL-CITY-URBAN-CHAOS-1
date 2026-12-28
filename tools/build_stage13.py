@@ -220,6 +220,8 @@ def update_docs(project: Path) -> None:
         ptext = preset.read_text(encoding="utf-8")
         ptext = re.sub(r'version/code=\d+', 'version/code=13', ptext)
         ptext = re.sub(r'version/name="[^"]*"', 'version/name="0.13.0"', ptext)
+        if "version/code=" not in ptext and "[preset.0.options]" in ptext:
+            ptext = ptext.replace("[preset.0.options]", '[preset.0.options]\\nversion/code=13\\nversion/name="0.13.0"', 1)
         preset.write_text(ptext, encoding="utf-8")
 
 
