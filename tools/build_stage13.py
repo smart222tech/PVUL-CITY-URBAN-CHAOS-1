@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 def replace_once(path: Path, old: str, new: str) -> None:
-    text = path.read_text(encoding="utf-8")
+            '\tengine.pitch_scale = (0.8 + s / 14.0) * (clamp(1.35 - m.profile(car)[0] * 0.12, 0.45, 1.35) if car else 1.0)\n',
     count = text.count(old)
     if count != 1:
         raise RuntimeError(f"{path}: expected one occurrence, found {count}: {old[:90]!r}")
