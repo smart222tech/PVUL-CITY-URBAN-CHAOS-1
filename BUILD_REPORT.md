@@ -61,3 +61,20 @@ Build 002: vehicle tuning, road graph, lane-following traffic, traffic lights an
 - Validation: Stage 13 audio baseline generation passed; Stage 14 patch script passed; Godot headless import passed; editor parse check passed; headless runtime smoke test passed; Android debug APK export passed.
 - Artifact: `pvul-city-stage14-apk` (54,194,954 bytes); source artifact `pvul-city-stage14-source`.
 - CI run: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429
+
+
+## Stage 14.2 — 2026-12-28
+- Version: 0.14.2 / Android version code 16.
+- Root cause: generated `life.gd` inferred a pedestrian model type that Godot could not resolve.
+- Fix: declared the generated pedestrian model explicitly as `Node3D`.
+- Validation: strict CI import, editor parse, headless runtime and Android debug export passed.
+- Artifact: `pvul-city-stage14-2-apk`; CI run https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52388565989
+
+
+## Stage 15 — 2026-12-28
+- Version: 0.15.0 / Android version code 17.
+- Road control: deterministic 18-second NS/EW traffic-light cycle.
+- Signal states: green, yellow and red, synchronized by a road-direction phase.
+- Traffic behavior: ambient vehicles stop at intersection stop lines for red or amber signals.
+- HUD: live NS/EW signal state appended to the wanted-status line.
+- Validation: Stage 15 source regression test passed; Godot CI import, parse, runtime and APK export pending.
