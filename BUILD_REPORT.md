@@ -37,3 +37,14 @@ Source project packaged. APK/AAB not generated or claimed.
 
 ## 8. Next cycle
 Build 002: vehicle tuning, road graph, lane-following traffic, traffic lights and improved pedestrian navigation.
+
+
+## Stage 13 — 2026-12-28
+
+- Source: `PVUL_City_Stage12.zip` plus the shared `PVUL-GAME-audio-ASSETS` repository.
+- Version metadata: `0.13.0` / Android version code `13` where supported by the export preset.
+- Audio: intro Trap Beat, automatic fire, existing gunshot, car/bus/motorcycle/tank engines, cinematic impact.
+- Gameplay: added a drivable bus; impact sound is routed to collision, grenade blast and vehicle destruction events.
+- Validation: asset-copy validation passed; Godot headless import passed; editor parse check passed; headless runtime smoke test passed; Android debug APK export passed.
+- Artifact: `pvul-city-stage13-apk` (54,186,779 bytes), `pvul-city-stage13-source`.
+- CI run: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52362155280

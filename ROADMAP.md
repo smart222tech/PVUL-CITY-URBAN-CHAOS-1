@@ -38,3 +38,11 @@
 - [ ] Improved assets, lighting and weather
 - [ ] Localization: English, German, Russian, Ukrainian
 - [ ] Performance profiling and device QA
+
+
+## Stage 13 — Completed
+- [x] Start-screen music bundled and connected to the existing intro sequence.
+- [x] Weapon audio routing for pistol/shotgun and automatic fire.
+- [x] Vehicle engine loops for car, bus, motorcycle and tank.
+- [x] Impact sound routing for collisions and explosion events.
+- [x] Android APK exported and verified in CI.
