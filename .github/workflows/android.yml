@@ -16,7 +16,7 @@ jobs:
           mkdir -p game
           unzip -q PVUL_City_Stage12.zip -d game
           python3 tools/build_stage13.py --project game --assets audio-assets --output /tmp/PVUL_City_Stage13_Source.zip
-          python3 tools/build_stage14-1.py --project game
+          python3 tools/build_stage14.py --project game
       - name: Import assets and validate Godot project
         run: |
           set -eu
@@ -41,8 +41,8 @@ jobs:
         run: |
           set -eu
           cd game
-          godot --headless --export-debug "Android" build/pvul-city-stage14-1-1.apk
-          test -s build/pvul-city-stage14-1-1.apk
+          godot --headless --export-debug "Android" build/pvul-city-stage14-1.apk
+          test -s build/pvul-city-stage14-1.apk
           cat >> BUILD_REPORT.md <<'EOF'
 
           ## Stage 14.1 CI verification
@@ -52,16 +52,16 @@ jobs:
           - Android debug APK export completed.
           EOF
           cd ..
-          rm -f PVUL_City_Stage14_Source.zip
+          rm -f PVUL_City_Stage14_1_Source.zip
           cd game
-          zip -qr ../PVUL_City_Stage14_Source.zip . -x ".godot/*" "build/*"
+          zip -qr ../PVUL_City_Stage14_1_Source.zip . -x ".godot/*" "build/*"
       - uses: actions/upload-artifact@v4
         with:
-          name: pvul-city-stage14-1-1-apk
-          path: game/build/pvul-city-stage14-1-1.apk
+          name: pvul-city-stage14-1-apk
+          path: game/build/pvul-city-stage14-1.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: pvul-city-stage14-1-1-source
-          path: PVUL_City_Stage14_Source.zip
+          name: pvul-city-stage14-1-source
+          path: PVUL_City_Stage14_1_Source.zip
           if-no-files-found: error
