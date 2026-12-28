@@ -105,7 +105,7 @@ func animate_humanoid(model: Node3D, phase: float, amount: float) -> void:
 '''
     replace_once(f, "func mat(c: Color) -> StandardMaterial3D:\n", helper + "func mat(c: Color) -> StandardMaterial3D:\n")
     replace_once(f,
-        '\tif joy.length() > 0.1:\n\t\t\tplayer.rotation.y = atan2(-joy.x, -joy.y)\n\t\tplayer.move_and_slide()\n\t\tplayer.position.y = 0\n',
+        '\t\tif joy.length() > 0.1:\n\t\t\tplayer.rotation.y = atan2(-joy.x, -joy.y)\n\t\tplayer.move_and_slide()\n\t\tplayer.position.y = 0\n',
         '\t\tif joy.length() > 0.1:\n\t\t\tplayer.rotation.y = atan2(-joy.x, -joy.y)\n\t\tplayer.move_and_slide()\n\t\tplayer.position.y = 0\n\t\twalk_phase += delta * (8.0 if joy.length() > 0.1 else 2.0)\n\t\tanimate_humanoid(player_model, walk_phase, joy.length())\n')
     replace_once(f,
         '\t\tmats[c].albedo_color = c\n',
@@ -400,6 +400,17 @@ def update_docs(p):
         "DEVELOPMENT_STATUS.md": "\n\n## Stage 14 status\nVisual/animation/impact changes are implemented in the Stage 14 build pipeline. Godot import, parse, headless runtime and Android export are verified by the Stage 14 CI workflow; device-level gameplay still requires user testing.\n",
         "BUILD_REPORT.md": "\n\n## Stage 14 build\n- Intro track stops as the start-screen overlay closes.\n- Player and pedestrians use articulated humanoids with gait animation.\n- Filmic tonemapping, subtle glow and distance fog.\n- Impacts use sparks; destruction uses fireball, smoke, sparks and animated debris.\n- Tank destroys vehicles without taking vehicle damage; widened base exit and test car added.\n- Automated validation: Godot import, editor parse, headless runtime smoke test and Android debug export.\n"
     }
+    hotfix_notes = {
+        "README.md": "\n\n## Stage 14.1 — Startup Hotfix\nCorrected the player-control GDScript indentation that prevented the main scene from starting. Android CI now fails on script parse/load/runtime errors.\n",
+        "CHANGELOG.md": "\n\n## Stage 14.1\n- Fixed malformed indentation in the generated player-control block in main.gd.\n- Added strict GDScript startup error checks to Android CI.\n- Incremented Android version code to 15 and app version to 0.14.1.\n",
+        "ROADMAP.md": "\n\n## Stage 14.1 — Startup Reliability\n- [x] Correct generated player-control script indentation.\n- [x] Make CI fail on GDScript parse/load/runtime errors.\n",
+        "DEVELOPMENT_STATUS.md": "\n\n## Stage 14.1 status\nStartup hotfix applied. Release is pending strict CI validation and Android device testing.\n",
+        "BUILD_REPORT.md": "\n\n## Stage 14.1 hotfix\n- Fixed the generated player-control indentation defect that blocked startup.\n- Added main-scene existence and strict GDScript error checks to CI.\n- App version 0.14.1 / Android version code 15.\n"
+    }
+    for name, addition in hotfix_notes.items():
+        path = p / name
+        if path.exists():
+            path.write_text(path.read_text(encoding="utf-8").rstrip() + addition, encoding="utf-8")
     for name, addition in additions.items():
         path = p / name
         if path.exists():
@@ -407,12 +418,12 @@ def update_docs(p):
             if "Stage 14" not in text:
                 path.write_text(text.rstrip() + addition, encoding="utf-8")
     project = p / "project.godot"
-    text = re.sub(r'config/version="[^"]*"', 'config/version="0.14.0"', project.read_text(encoding="utf-8"), count=1)
+    text = re.sub(r'config/version="[^"]*"', 'config/version="0.14.1"', project.read_text(encoding="utf-8"), count=1)
     project.write_text(text, encoding="utf-8")
     preset = p / "export_presets.cfg"
     text = preset.read_text(encoding="utf-8")
-    text = re.sub(r'version/code=\d+', 'version/code=14', text)
-    text = re.sub(r'version/name="[^"]*"', 'version/name="0.14.0"', text)
+    text = re.sub(r'version/code=\d+', 'version/code=15', text)
+    text = re.sub(r'version/name="[^"]*"', 'version/name="0.14.1"', text)
     preset.write_text(text, encoding="utf-8")
 
 def main():

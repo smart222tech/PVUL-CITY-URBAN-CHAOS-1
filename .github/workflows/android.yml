@@ -1,4 +1,4 @@
-name: PVUL City Stage 14 Android Build
+name: PVUL City Stage 14.1 Android Build
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -8,7 +8,7 @@ jobs:
     container: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Build Stage 13 audio baseline and apply Stage 14 upgrades
+      - name: Build Stage 13 audio baseline and apply Stage 14.1 upgrades
         run: |
           set -eu
           python3 --version || (apt-get update && apt-get install -y python3)
@@ -24,34 +24,44 @@ jobs:
           cp -r /root/.config/godot/. ~/.config/godot/
           cp -r /root/.local/share/godot/export_templates/. ~/.local/share/godot/export_templates/
           cd game
+          test -f main.tscn
+          grep -q 'run/main_scene="res://main.tscn"' project.godot
           godot --headless --import
-          godot --headless --editor --quit
-          godot --headless --quit-after 5
+          godot --headless --editor --quit 2>&1 | tee /tmp/godot-editor.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource" /tmp/godot-editor.log; then
+            echo "GDScript editor validation failed"
+            exit 1
+          fi
+          godot --headless --path . --quit-after 5 2>&1 | tee /tmp/godot-runtime.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|Failed loading resource" /tmp/godot-runtime.log; then
+            echo "Runtime scene validation failed"
+            exit 1
+          fi
       - name: Export Android APK and package source
         run: |
           set -eu
           cd game
-          godot --headless --export-debug "Android" build/pvul-city-stage14.apk
-          test -s build/pvul-city-stage14.apk
+          godot --headless --export-debug "Android" build/pvul-city-stage14-1.apk
+          test -s build/pvul-city-stage14-1.apk
           cat >> BUILD_REPORT.md <<'EOF'
 
-          ## Stage 14 CI verification
+          ## Stage 14.1 CI verification
           - Godot headless import completed.
           - Godot editor parse check completed.
           - Headless runtime smoke test completed.
           - Android debug APK export completed.
           EOF
           cd ..
-          rm -f PVUL_City_Stage14_Source.zip
+          rm -f PVUL_City_Stage14_1_Source.zip
           cd game
-          zip -qr ../PVUL_City_Stage14_Source.zip . -x ".godot/*" "build/*"
+          zip -qr ../PVUL_City_Stage14_1_Source.zip . -x ".godot/*" "build/*"
       - uses: actions/upload-artifact@v4
         with:
-          name: pvul-city-stage14-apk
-          path: game/build/pvul-city-stage14.apk
+          name: pvul-city-stage14-1-apk
+          path: game/build/pvul-city-stage14-1.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: pvul-city-stage14-source
-          path: PVUL_City_Stage14_Source.zip
+          name: pvul-city-stage14-1-source
+          path: PVUL_City_Stage14_1_Source.zip
           if-no-files-found: error
