@@ -401,11 +401,11 @@ def update_docs(p):
         "BUILD_REPORT.md": "\n\n## Stage 14 build\n- Intro track stops as the start-screen overlay closes.\n- Player and pedestrians use articulated humanoids with gait animation.\n- Filmic tonemapping, subtle glow and distance fog.\n- Impacts use sparks; destruction uses fireball, smoke, sparks and animated debris.\n- Tank destroys vehicles without taking vehicle damage; widened base exit and test car added.\n- Automated validation: Godot import, editor parse, headless runtime smoke test and Android debug export.\n"
     }
     hotfix_notes = {
-        "README.md": "\\n\\n## Stage 14.1 — Startup Hotfix\\nCorrected the player-control GDScript indentation that prevented the main scene from starting. Android CI now fails on script parse/load/runtime errors.\\n",
-        "CHANGELOG.md": "\\n\\n## Stage 14.1\\n- Fixed malformed indentation in the generated player-control block in main.gd.\\n- Added strict GDScript startup error checks to Android CI.\\n- Incremented Android version code to 15 and app version to 0.14.1.\\n",
-        "ROADMAP.md": "\\n\\n## Stage 14.1 — Startup Reliability\\n- [x] Correct generated player-control script indentation.\\n- [x] Make CI fail on GDScript parse/load/runtime errors.\\n",
-        "DEVELOPMENT_STATUS.md": "\\n\\n## Stage 14.1 status\\nStartup hotfix applied. Release is pending strict CI validation and Android device testing.\\n",
-        "BUILD_REPORT.md": "\\n\\n## Stage 14.1 hotfix\\n- Fixed the generated player-control indentation defect that blocked startup.\\n- Added main-scene existence and strict GDScript error checks to CI.\\n- App version 0.14.1 / Android version code 15.\\n"
+        "README.md": "\n\n## Stage 14.1 — Startup Hotfix\nCorrected the player-control GDScript indentation that prevented the main scene from starting. Android CI now fails on script parse/load/runtime errors.\n",
+        "CHANGELOG.md": "\n\n## Stage 14.1\n- Fixed malformed indentation in the generated player-control block in main.gd.\n- Added strict GDScript startup error checks to Android CI.\n- Incremented Android version code to 15 and app version to 0.14.1.\n",
+        "ROADMAP.md": "\n\n## Stage 14.1 — Startup Reliability\n- [x] Correct generated player-control script indentation.\n- [x] Make CI fail on GDScript parse/load/runtime errors.\n",
+        "DEVELOPMENT_STATUS.md": "\n\n## Stage 14.1 status\nStartup hotfix applied. Release is pending strict CI validation and Android device testing.\n",
+        "BUILD_REPORT.md": "\n\n## Stage 14.1 hotfix\n- Fixed the generated player-control indentation defect that blocked startup.\n- Added main-scene existence and strict GDScript error checks to CI.\n- App version 0.14.1 / Android version code 15.\n"
     }
     for name, addition in hotfix_notes.items():
         path = p / name
