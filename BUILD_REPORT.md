@@ -48,3 +48,16 @@ Build 002: vehicle tuning, road graph, lane-following traffic, traffic lights an
 - Validation: asset-copy validation passed; Godot headless import passed; editor parse check passed; headless runtime smoke test passed; Android debug APK export passed.
 - Artifact: `pvul-city-stage13-apk` (54,186,779 bytes), `pvul-city-stage13-source`.
 - CI run: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52362155280
+
+
+## Stage 14 — 2026-12-28
+
+- Version: 0.14.0 / Android version code 14.
+- Audio behavior: start-screen music is stopped and freed when the intro overlay closes; Stage 13 gameplay audio is preserved.
+- Characters: player and 40 pedestrians use articulated capsule/sphere humanoid meshes with procedural arm/leg gait animation.
+- Rendering: filmic tonemapping, subtle glow, distance fog, improved lighting and material roughness.
+- Impacts: collision sparks; vehicle destruction uses layered fireball, smoke, sparks and animated debris pieces.
+- Tank: widened base exit, added a test vehicle in the lane, tank ram destroys vehicles and preserves tank health/momentum.
+- Validation: Stage 13 audio baseline generation passed; Stage 14 patch script passed; Godot headless import passed; editor parse check passed; headless runtime smoke test passed; Android debug APK export passed.
+- Artifact: `pvul-city-stage14-apk` (54,194,954 bytes); source artifact `pvul-city-stage14-source`.
+- CI run: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429

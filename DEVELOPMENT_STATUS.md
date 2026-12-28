@@ -25,3 +25,16 @@ Status: implemented and Android APK export verified.
 - A drivable bus was added to exercise the bus engine track.
 
 Build artifacts: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52362155280
+
+
+## Current Build — Stage 14 (0.14.0)
+Status: implemented and Android APK export verified in GitHub Actions.
+
+- Intro music stops when the title overlay closes.
+- Player and pedestrians use articulated procedural humanoid models and walk cycles.
+- Filmic lighting, restrained glow and distance fog are enabled.
+- Impacts use particle sparks; vehicle destruction uses a fireball, smoke, sparks and flying debris.
+- Tank ram destroys nearby vehicles and the tank is immune to vehicle damage.
+- Godot headless import, editor parse, runtime smoke test and Android export passed.
+
+Build: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429

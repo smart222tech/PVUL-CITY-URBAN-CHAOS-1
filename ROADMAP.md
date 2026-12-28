@@ -46,3 +46,12 @@
 - [x] Vehicle engine loops for car, bus, motorcycle and tank.
 - [x] Impact sound routing for collisions and explosion events.
 - [x] Android APK exported and verified in CI.
+
+
+## Stage 14 — Completed
+- [x] Articulated player and pedestrian models with procedural walk-cycle animation.
+- [x] Improved lighting, filmic tonemapping, subtle glow and distance fog.
+- [x] Particle collision feedback and layered explosions with smoke and flying debris.
+- [x] Tank ram-through behavior, vehicle destruction and armour immunity.
+- [x] Start-screen music stops at gameplay transition.
+- [x] Godot import, parse, headless runtime and Android APK export verified.
