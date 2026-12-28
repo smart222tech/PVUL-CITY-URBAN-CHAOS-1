@@ -27,6 +27,8 @@ jobs:
           cp -r /root/.local/share/godot/export_templates/. ~/.local/share/godot/export_templates/
           cd game
           test -f main.tscn
+          mkdir -p android/build
+          unzip -q /root/.local/share/godot/export_templates/4.3.stable/android_source.zip -d android/build
           grep -q 'run/main_scene="res://main.tscn"' project.godot
           godot --headless --import
           godot --headless --editor --quit 2>&1 | tee /tmp/godot-editor.log
