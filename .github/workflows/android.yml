@@ -1,22 +1,57 @@
-
-name: Build APK
+name: PVUL City Stage 13 Android Build
 on: [push, workflow_dispatch]
+permissions:
+  contents: read
 jobs:
   apk:
     runs-on: ubuntu-latest
     container: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          unzip -o "$(ls PVUL_City_Stage*.zip | sort -V | tail -1)" -d game
+      - name: Prepare shared audio assets
+        run: |
+          set -eu
+          git clone --depth 1 https://github.com/smart222tech/PVUL-GAME-audio-ASSETS.git audio-assets
+          mkdir -p game
+          unzip -q PVUL_City_Stage12.zip -d game
+          python3 --version || (apt-get update && apt-get install -y python3)
+          python3 tools/build_stage13.py --project game --assets audio-assets --output PVUL_City_Stage13.zip
+      - name: Import assets and validate Godot project
+        run: |
+          set -eu
           mkdir -p ~/.config/godot ~/.local/share/godot/export_templates game/build
           cp -r /root/.config/godot/. ~/.config/godot/
           cp -r /root/.local/share/godot/export_templates/. ~/.local/share/godot/export_templates/
           cd game
           godot --headless --import
-          godot --headless --export-debug "Android" build/pvul.apk
-          test -f build/pvul.apk
+          godot --headless --editor --quit
+          godot --headless --quit-after 5
+      - name: Export Android APK
+        run: |
+          set -eu
+          cd game
+          godot --headless --export-debug "Android" build/pvul-city-stage13.apk
+          test -s build/pvul-city-stage13.apk
+          cd ..
+          cat >> game/BUILD_REPORT.md <<'EOF'
+
+          ## Stage 13 CI verification
+          - Shared audio assets copied into the project and validated.
+          - Godot headless import completed.
+          - Godot editor parse check completed.
+          - Headless runtime smoke test completed.
+          - Android debug APK export completed.
+          EOF
+          rm -f PVUL_City_Stage13.zip
+          cd game
+          zip -qr ../PVUL_City_Stage13.zip . -x ".godot/*"
       - uses: actions/upload-artifact@v4
         with:
-          name: pvul-apk
-          path: game/build/pvul.apk
+          name: pvul-city-stage13-apk
+          path: game/build/pvul-city-stage13.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pvul-city-stage13-source
+          path: PVUL_City_Stage13.zip
+          if-no-files-found: error
