@@ -4,7 +4,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var scene := load("res://scenes/main.tscn")
+	var scene := load("res://main.tscn")
 	assert(scene != null, "Main scene must load")
 	var instance := scene.instantiate()
 	assert(instance != null, "Main scene must instantiate")

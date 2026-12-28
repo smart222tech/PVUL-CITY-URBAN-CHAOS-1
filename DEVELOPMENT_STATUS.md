@@ -14,3 +14,8 @@ Police AI, combat, gang systems, persistent save slots, audio, advanced traffic,
 
 ## Validation
 Static project structure and required files checked. Godot executable is not installed in the current build environment, so engine import, runtime playtest and APK export have not been verified here.
+
+## Build 002 — Living City
+- Source changes: ambient route traffic, local pedestrian movement, root resource path fixes.
+- Runtime and Android export: not yet verified.
+- Traffic is visual and stops near the player; traffic lights and full vehicle collision are not implemented.

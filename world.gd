@@ -1,8 +1,9 @@
 extends Node2D
 
-const PlayerScript = preload("res://scripts/player.gd")
-const VehicleScript = preload("res://scripts/vehicle.gd")
-const PedestrianScript = preload("res://scripts/pedestrian.gd")
+const PlayerScript = preload("res://player.gd")
+const VehicleScript = preload("res://vehicle.gd")
+const PedestrianScript = preload("res://pedestrian.gd")
+const TrafficScript = preload("res://traffic.gd")
 
 var player: PlayerCharacter
 var vehicles: Array[VehicleCar] = []
@@ -26,6 +27,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("25343a"))
 	_build_city()
 	_spawn_world()
+	_spawn_traffic()
 	_build_hud()
 	_update_hud()
 
@@ -307,3 +309,22 @@ func _input(event: InputEvent) -> void:
 		if mission_active and world_mouse.distance_to(package_position) < 60.0:
 			_show_toast("COLLECT THE PACKAGE BY DRIVING OR WALKING TO IT")
 
+
+func _spawn_traffic() -> void:
+	# Clockwise routes follow the right-hand side of the road grid.
+	var colors := [Color("c79a5b"), Color("6998ac"), Color("a87986"), Color("8ba66a"), Color("b4bfc1"), Color("b96d58")]
+	for ix in range(3):
+		for iy in range(3):
+			var x := 160.0 + ix * 640.0
+			var y := 140.0 + iy * 560.0
+			var points: Array[Vector2] = [
+				Vector2(x + 35, y + 35),
+				Vector2(x + 605, y + 35),
+				Vector2(x + 605, y + 525),
+				Vector2(x + 35, y + 525)
+			]
+			var car = TrafficScript.new()
+			car.phase = float((ix + iy) % 3) * 0.2
+			add_child(car)
+			car.z_index = 7
+			car.configure(points, colors[(ix * 3 + iy) % colors.size()], 95.0 + (ix + iy) * 12.0, player)
