@@ -1,4 +1,4 @@
-name: PVUL City Stage 14.1 Android Build
+name: PVUL City Stage 14.2 Android Build
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -8,7 +8,7 @@ jobs:
     container: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - name: Build Stage 13 audio baseline and apply Stage 14.1 upgrades
+      - name: Build Stage 13 audio baseline and apply Stage 14.2 upgrades
         run: |
           set -eu
           python3 --version || (apt-get update && apt-get install -y python3)
@@ -41,27 +41,27 @@ jobs:
         run: |
           set -eu
           cd game
-          godot --headless --export-debug "Android" build/pvul-city-stage14-1.apk
-          test -s build/pvul-city-stage14-1.apk
+          godot --headless --export-debug "Android" build/pvul-city-stage14-2.apk
+          test -s build/pvul-city-stage14-2.apk
           cat >> BUILD_REPORT.md <<'EOF'
 
-          ## Stage 14.1 CI verification
+          ## Stage 14.2 CI verification
           - Godot headless import completed.
           - Godot editor parse check completed.
           - Headless runtime smoke test completed.
           - Android debug APK export completed.
           EOF
           cd ..
-          rm -f PVUL_City_Stage14_1_Source.zip
+          rm -f PVUL_City_Stage14_2_Source.zip
           cd game
-          zip -qr ../PVUL_City_Stage14_1_Source.zip . -x ".godot/*" "build/*"
+          zip -qr ../PVUL_City_Stage14_2_Source.zip . -x ".godot/*" "build/*"
       - uses: actions/upload-artifact@v4
         with:
-          name: pvul-city-stage14-1-apk
-          path: game/build/pvul-city-stage14-1.apk
+          name: pvul-city-stage14-2-apk
+          path: game/build/pvul-city-stage14-2.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: pvul-city-stage14-1-source
-          path: PVUL_City_Stage14_1_Source.zip
+          name: pvul-city-stage14-2-source
+          path: PVUL_City_Stage14_2_Source.zip
           if-no-files-found: error
