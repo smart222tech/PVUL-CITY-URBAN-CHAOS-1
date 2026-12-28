@@ -76,3 +76,10 @@ pvul_city/
 Stage 13 is the current verified Android build. It adds the bundled PVUL City intro track, separate automatic-fire clips, local engine audio for car/bus/motorcycle/tank, impact audio for collisions and explosion events, and a drivable bus. All audio is packaged locally in the APK; runtime streaming is not required.
 
 Android APK and source archive: [GitHub Actions Stage 13 build](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52362155280).
+
+
+## Current Release — Stage 14: Visual & Physics Polish
+
+Stage 14 builds on the verified Stage 13 audio release. It adds articulated procedural player/pedestrian models with walk-cycle animation, filmic lighting with subtle glow and distance fog, particle-based collision sparks, layered vehicle explosions with smoke and flying debris, and tank armour/ram-through behavior with a widened test gate. The intro music now stops when the start-screen overlay closes.
+
+Android APK and source artifacts: [GitHub Actions Stage 14 build](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429).
