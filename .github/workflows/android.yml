@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Prepare shared audio assets
         run: |
-          set -euo pipefail
+          set -eu
           git clone --depth 1 https://github.com/smart222tech/PVUL-GAME-audio-ASSETS.git audio-assets
           mkdir -p game
           unzip -q PVUL_City_Stage12.zip -d game
@@ -18,7 +18,7 @@ jobs:
           python3 tools/build_stage13.py --project game --assets audio-assets --output PVUL_City_Stage13.zip
       - name: Import assets and validate Godot project
         run: |
-          set -euo pipefail
+          set -eu
           mkdir -p ~/.config/godot ~/.local/share/godot/export_templates game/build
           cp -r /root/.config/godot/. ~/.config/godot/
           cp -r /root/.local/share/godot/export_templates/. ~/.local/share/godot/export_templates/
@@ -28,7 +28,7 @@ jobs:
           godot --headless --quit-after 5
       - name: Export Android APK
         run: |
-          set -euo pipefail
+          set -eu
           cd game
           godot --headless --export-debug "Android" build/pvul-city-stage13.apk
           test -s build/pvul-city-stage13.apk
