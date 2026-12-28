@@ -38,18 +38,18 @@ def patch_fx(project: Path) -> None:
         "var vehicle_engines: Dictionary = {}\n",
     )
     old = (
-        'gun = AudioStreamPlayer3D.new()\n'
-        'gun.stream = load("res://assets/audio/weapons/impact_gunshot_08.mp3")\n'
-        'gun.max_polyphony = 8\n'
-        'gun.unit_size = 30.0\n'
-        'm.add_child.call_deferred(gun)\n'
+        '\tgun = AudioStreamPlayer3D.new()\n'
+        '\tgun.stream = load("res://assets/audio/weapons/impact_gunshot_08.mp3")\n'
+        '\tgun.max_polyphony = 8\n'
+        '\tgun.unit_size = 30.0\n'
+        '\tm.add_child.call_deferred(gun)\n'
     )
     new = (
-        'gun = make_3d_player("res://assets/audio/weapons/impact_gunshot_08.mp3", -7.0, 8)\n'
-        'auto_gun_a = make_3d_player("res://assets/audio/weapons/automatic_01.mp3", -8.0, 12)\n'
-        'auto_gun_b = make_3d_player("res://assets/audio/weapons/automatic_04.mp3", -8.0, 12)\n'
-        'impact = make_3d_player("res://assets/audio/impacts/cinematic_impact_hit.mp3", -12.0, 6)\n'
-        'vehicle_engines = {\n'
+        '\tgun = make_3d_player("res://assets/audio/weapons/impact_gunshot_08.mp3", -7.0, 8)\n'
+        '\tauto_gun_a = make_3d_player("res://assets/audio/weapons/automatic_01.mp3", -8.0, 12)\n'
+        '\tauto_gun_b = make_3d_player("res://assets/audio/weapons/automatic_04.mp3", -8.0, 12)\n'
+        '\timpact = make_3d_player("res://assets/audio/impacts/cinematic_impact_hit.mp3", -12.0, 6)\n'
+        '\tvehicle_engines = {\n'
         '\t\t"car": make_loop("res://assets/audio/vehicles/car_engine.mp3", -13.0),\n'
         '\t\t"bus": make_loop("res://assets/audio/vehicles/bus_engine.mp3", -13.0),\n'
         '\t\t"motorcycle": make_loop("res://assets/audio/vehicles/motorcycle_engine.mp3", -12.0),\n'
