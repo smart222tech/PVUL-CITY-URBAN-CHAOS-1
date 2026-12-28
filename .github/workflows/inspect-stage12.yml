@@ -1,0 +1,25 @@
+name: Inspect Stage 12 Sources
+on:
+  push:
+    branches: [stage13-audio]
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract Stage 12 and print source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/stage12
+          unzip -q PVUL_City_Stage12.zip -d /tmp/stage12
+          echo "=== FILE INVENTORY ==="
+          find /tmp/stage12 -maxdepth 3 -type f -printf '%P %s bytes\n' | sort
+          for f in main.gd ui.gd fx.gd hud.gd extra.gd project.godot main.tscn; do
+            if [ -f "/tmp/stage12/$f" ]; then
+              echo "===== BEGIN $f ====="
+              sed -n '1,260p' "/tmp/stage12/$f"
+              echo "===== END $f ====="
+            fi
+          done
