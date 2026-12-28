@@ -38,3 +38,21 @@ Status: implemented and Android APK export verified in GitHub Actions.
 - Godot headless import, editor parse, runtime smoke test and Android export passed.
 
 Build: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429
+
+
+## Current Build — Stage 14.2 (0.14.2)
+Status: startup hotfix implemented and Android APK export verified.
+
+- Explicit `Node3D` pedestrian model type prevents startup type-inference failure.
+- CI rejects GDScript parse, load and runtime startup errors.
+- Build run: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52388565989
+
+
+## Current Build — Stage 15 (0.15.0 / Android code 17)
+Status: implementation complete; pending CI and artifact validation.
+
+- 18-second synchronized NS/EW traffic-light cycle.
+- Green, yellow and red signals with stop-line behavior.
+- Live signal-state HUD readout.
+- Source regression test for metadata and signal patch markers.
+- Android APK verification remains dependent on successful Stage 15 CI export.

@@ -55,3 +55,17 @@
 - [x] Tank ram-through behavior, vehicle destruction and armour immunity.
 - [x] Start-screen music stops at gameplay transition.
 - [x] Godot import, parse, headless runtime and Android APK export verified.
+
+
+## Stage 14.2 — Completed
+- [x] Fixed the pedestrian model type-inference startup failure.
+- [x] Added strict CI parse/load/runtime failure checks.
+- [x] Android APK export and artifact upload verified.
+
+
+## Stage 15 — Completed
+- [x] Added a deterministic 18-second NS/EW traffic-light cycle.
+- [x] Added green, yellow and red signal states.
+- [x] Added red/amber stop-line behavior for road traffic.
+- [x] Added live NS/EW signal status to the HUD.
+- [ ] Verified Android APK (requires Stage 15 CI export).

@@ -83,3 +83,10 @@ Android APK and source archive: [GitHub Actions Stage 13 build](https://github.c
 Stage 14 builds on the verified Stage 13 audio release. It adds articulated procedural player/pedestrian models with walk-cycle animation, filmic lighting with subtle glow and distance fog, particle-based collision sparks, layered vehicle explosions with smoke and flying debris, and tank armour/ram-through behavior with a widened test gate. The intro music now stops when the start-screen overlay closes.
 
 Android APK and source artifacts: [GitHub Actions Stage 14 build](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429).
+
+
+## Stage 15: Traffic Lights & Road Control
+
+Stage 15 adds an 18-second synchronized north/south and east/west traffic-light cycle to the living-city road grid. Green, yellow and red states are visible on intersection signals, and ambient traffic stops at approach lines for red or amber phases. The HUD shows the live NS/EW signal status.
+
+The Stage 15 build pipeline patches the Stage 12 source baseline, reapplies Stage 13 audio and Stage 14 visual fixes, runs a source regression test, and exports the Android APK with app version `0.15.0` and Android version code `17`.

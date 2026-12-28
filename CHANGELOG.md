@@ -27,3 +27,17 @@
 - Widened the base exit and placed a vehicle in the tank test lane.
 - Intro music stops when the start-screen overlay closes.
 - Verified Android debug APK export with Godot 4.3.
+
+
+## Stage 14.2 — 2026-12-28
+- Fixed the generated pedestrian model variable with an explicit `Node3D` type.
+- Made CI fail on GDScript parse, load and runtime startup errors.
+- Verified Android APK export and Stage 14.2 artifacts.
+
+
+## Stage 15 — 2026-12-28
+- Added a deterministic 18-second north/south and east/west traffic-light cycle.
+- Added green, yellow and red signal states with colored intersection lights.
+- Added red and amber stop-line behavior for ambient traffic.
+- Added live NS/EW signal status to the HUD.
+- Added a Stage 15 source regression test and Android build pipeline.
