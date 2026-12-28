@@ -340,9 +340,13 @@ func explosion_effect(at: Vector3) -> void:
 		for entry in life.traffic + life.cops:
 			candidates.append(entry.b)
 		for candidate in candidates:
-			if candidate != car and is_instance_valid(candidate) and candidate.global_position.distance_to(car.global_position) < 4.2:
+			if candidate != car and is_instance_valid(candidate) and candidate.global_position.distance_to(car.global_position) < 4.8:
 				other = candidate
 				break
+		if other == null and car.get_slide_collision_count() > 0:
+			var collider: Object = car.get_slide_collision(0).get_collider()
+			if collider is CharacterBody3D and collider != car:
+				other = collider
 		if other or car.get_slide_collision_count() > 0:
 			cool = 0.85
 			var force := maxf(s, 7.0)
