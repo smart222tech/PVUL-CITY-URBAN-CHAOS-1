@@ -8,17 +8,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract and inspect audio integration points
+      - name: Extract and inspect exact integration functions
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p /tmp/stage12
           unzip -q PVUL_City_Stage12.zip -d /tmp/stage12
-          for f in main.gd fx.gd life.gd money.gd extra.gd ui.gd; do
-            echo "===== $f FUNCTIONS / AUDIO / INPUT REFERENCES ====="
-            grep -nEi '^[[:space:]]*func |fire|shoot|bullet|explos|impact|damage|weapon|car =|make_car|speed|enter|exit|gun|shot|collision|vehicle|intro|start' "/tmp/stage12/$f" || true
+          for spec in "main.gd:120:140" "main.gd:230:265" "main.gd:340:380" "money.gd:1:250" "extra.gd:1:180"; do
+            IFS=: read -r f a b <<< "$spec"
+            echo "===== $f $a-$b ====="
+            sed -n "${a},${b}p" "/tmp/stage12/$f"
           done
-          echo "===== MAIN.GD LINES 1-220 ====="
-          sed -n '1,220p' /tmp/stage12/main.gd
-          echo "===== FX.GD LINES 1-240 ====="
-          sed -n '1,240p' /tmp/stage12/fx.gd
