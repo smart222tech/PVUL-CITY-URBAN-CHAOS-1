@@ -21,10 +21,20 @@ func _run():
 	life_node.update_traffic_respawn(0.1)
 	assert(life_node.traffic.size() == initial_count, "Destroyed traffic must be replaced")
 	assert(life_node.traffic_respawn_pending == 0, "Respawn queue must drain after replacement")
+	var null_meshes: Array[String] = []
+	for node in world.find_children("*", "MeshInstance3D", true, false):
+		var mesh_node := node as MeshInstance3D
+		if mesh_node.mesh == null:
+			null_meshes.append(str(mesh_node.get_path()))
+	for node in world.find_children("*", "CPUParticles3D", true, false):
+		var particles := node as CPUParticles3D
+		if particles.mesh == null:
+			null_meshes.append(str(particles.get_path()) + " [particle mesh]")
+	assert(null_meshes.is_empty(), "Null 3D meshes found: " + str(null_meshes))
 	var fx_node = world.get("fx")
 	assert(fx_node != null, "FX manager must be initialized")
 	assert(fx_node.siren is AudioStreamPlayer3D, "Police siren must use 3D audio")
 	assert(fx_node.siren.stream != null, "Police siren stream must exist")
-	print("PVUL CITY Stage 18.1 smoke test: scene, traffic respawn and 3D siren verified")
+	print("PVUL CITY Stage 18.1 smoke test: traffic respawn, mesh integrity and 3D siren verified")
 	world.queue_free()
 	quit()
