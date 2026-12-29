@@ -60,6 +60,25 @@ jobs:
           cd "$PROJECT_DIR"
           godot --headless --path . --export-debug "Android" build/pvul.apk
           test -s build/pvul.apk
+          apk_listing="$(unzip -Z1 build/pvul.apk)"
+          for expected in \
+            "assets/.godot/imported/vehicle-fleet-reference-sheet.jpg" \
+            "assets/.godot/imported/people-and-animals-animation-sheet.jpg" \
+            "assets/.godot/imported/people-and-animals-turnaround-sheet.jpg" \
+            "assets/.godot/imported/city-service-buildings-sheet.jpg" \
+            "assets/.godot/imported/character-roles-sheet.jpg" \
+            "assets/.godot/imported/taxi-driver-turnaround-sheet.jpg" \
+            "assets/.godot/imported/pvul-character-roles-sheet.jpg"; do
+            if ! grep -Fq "$expected" <<< "$apk_listing"; then
+              echo "Missing imported reference image in APK: $expected"
+              exit 1
+            fi
+          done
+          if ! grep -Fq "assets/assets/vehicles/references/vehicle-fleet-animation-reference.gif" <<< "$apk_listing"; then
+            echo "Missing raw animated GIF reference in APK."
+            exit 1
+          fi
+          echo "APK asset verification passed: seven imported JPGs and one raw GIF."
       - uses: actions/upload-artifact@v4
         with:
           name: pvul-city-stage18.1-apk
