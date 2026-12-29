@@ -9,18 +9,22 @@ func _run():
 	var world: Node = packed.instantiate()
 	root.add_child(world)
 	await process_frame
+
 	var life_node = world.get("life")
 	assert(life_node != null, "Life manager must be initialized")
 	var initial_count: int = life_node.traffic.size()
 	assert(initial_count == 14, "Initial ambient traffic count must be 14")
+
 	var destroyed_entry: Dictionary = life_node.traffic.pop_back()
 	destroyed_entry.b.queue_free()
+	await process_frame
 	life_node.schedule_traffic_respawn()
 	assert(life_node.traffic_respawn_pending == 1, "Destroyed traffic must enter the respawn queue")
 	life_node.traffic_respawn_timer = 0.0
 	life_node.update_traffic_respawn(0.1)
 	assert(life_node.traffic.size() == initial_count, "Destroyed traffic must be replaced")
 	assert(life_node.traffic_respawn_pending == 0, "Respawn queue must drain after replacement")
+
 	var invalid_meshes: Array[String] = []
 	var mesh_count := 0
 	for node in world.find_children("*", "MeshInstance3D", true, false):
@@ -38,11 +42,37 @@ func _run():
 			invalid_meshes.append(str(particles.get_path()) + " [particle mesh has zero surfaces]")
 	assert(invalid_meshes.is_empty(), "Invalid 3D meshes found: " + str(invalid_meshes))
 	print("PVUL CITY Stage 18.1 mesh scan: " + str(mesh_count) + " MeshInstance3D nodes checked")
+
 	var fx_node = world.get("fx")
 	assert(fx_node != null, "FX manager must be initialized")
 	assert(fx_node.siren is AudioStreamPlayer3D, "Police siren must use 3D audio")
 	assert(fx_node.siren.stream != null, "Police siren stream must exist")
-	print("PVUL CITY Stage 18.1 smoke test: traffic respawn, mesh integrity and 3D siren verified")
+
+	# Exercise the world for 90 frames before performing an orderly audio/resource shutdown.
+	for frame in 90:
+		await process_frame
+	assert(life_node.traffic.size() == initial_count, "Ambient traffic population must remain stable during runtime")
+
+	for node in world.find_children("*", "AudioStreamPlayer", true, false):
+		var player := node as AudioStreamPlayer
+		player.stop()
+		player.stream = null
+	for node in world.find_children("*", "AudioStreamPlayer2D", true, false):
+		var player_2d := node as AudioStreamPlayer2D
+		player_2d.stop()
+		player_2d.stream = null
+	for node in world.find_children("*", "AudioStreamPlayer3D", true, false):
+		var player_3d := node as AudioStreamPlayer3D
+		player_3d.stop()
+		player_3d.stream = null
+
+	print("PVUL CITY Stage 18.1 smoke test: traffic respawn, 90-frame runtime, mesh integrity and 3D siren verified")
+	destroyed_entry.clear()
+	fx_node = null
+	life_node = null
 	world.queue_free()
+	await process_frame
+	packed = null
+	world = null
 	await process_frame
 	quit()
