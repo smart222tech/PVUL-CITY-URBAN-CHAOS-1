@@ -11,33 +11,53 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
-    container: barichello/godot-ci:4.3
-    defaults:
-      run:
-        shell: bash
+    timeout-minutes: 60
+    env:
+      GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
     steps:
       - uses: actions/checkout@v4
 
-      - name: Prepare Android signing and build folders
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-33" "platforms;android-34" "build-tools;33.0.2" "build-tools;34.0.0"
+
+      - name: Install Godot 4.3
         run: |
           set -euo pipefail
-          mkdir -p "$HOME/.android" game/build
-          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=PVUL,C=US" -keyalg RSA -keysize 2048 -validity 10000
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+          curl -fL --retry 3 -o godot.zip https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q godot.zip -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" >> "$GITHUB_PATH"
+          echo "GODOT=$RUNNER_TEMP/Godot_v4.3-stable_linux.x86_64" >> "$GITHUB_ENV"
 
       - name: Install Godot 4.3 Android export templates
         run: |
           set -euo pipefail
           TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/4.3.stable"
           mkdir -p "$TEMPLATE_DIR"
-          wget -q -O templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          curl -fL --retry 3 -o templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           unzip -q templates.tpz -d "$RUNNER_TEMP/godot-templates"
           cp -a "$RUNNER_TEMP/godot-templates/templates/." "$TEMPLATE_DIR/"
           test -f "$TEMPLATE_DIR/android_debug.apk"
           test -f "$TEMPLATE_DIR/android_release.apk"
           test -f "$TEMPLATE_DIR/android_source.zip"
+
+      - name: Create CI debug keystore
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=PVUL,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
 
       - name: Extract latest PVUL City game source
         run: |
@@ -51,32 +71,29 @@ jobs:
           test -f game/export_presets.cfg
 
       - name: Import and validate Godot project
-        working-directory: game
         run: |
           set -euo pipefail
-          godot --headless --editor --path . --import
-          godot --headless --path . --quit-after 120
+          "$GODOT" --headless --editor --path game --import
+          "$GODOT" --headless --path game --quit-after 120
 
       - name: Stamp unique Android version code
-        working-directory: game
         run: |
           set -euo pipefail
           APP_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
-          sed -i "s/^version\/code=.*/version\/code=$APP_VERSION_CODE/" export_presets.cfg
+          sed -i "s/^version\/code=.*/version\/code=$APP_VERSION_CODE/" game/export_presets.cfg
 
       - name: Export debug APK
-        working-directory: game
         run: |
           set -euo pipefail
-          godot --headless --path . --export-debug "Android" build/pvul.apk
-          test -s build/pvul.apk
+          mkdir -p game/build
+          "$GODOT" --headless --path game --export-debug "Android" "$GITHUB_WORKSPACE/game/build/pvul.apk"
+          test -s game/build/pvul.apk
 
       - name: Export debug AAB
-        working-directory: game
         run: |
           set -euo pipefail
-          godot --headless --path . --install-android-build-template --export-debug "Android AAB" build/pvul.aab
-          test -s build/pvul.aab
+          "$GODOT" --headless --path game --install-android-build-template --export-debug "Android AAB" "$GITHUB_WORKSPACE/game/build/pvul.aab"
+          test -s game/build/pvul.aab
 
       - name: Upload APK and AAB artifacts
         uses: actions/upload-artifact@v4
@@ -97,8 +114,8 @@ jobs:
           name: PVUL CITY — Android Build ${{ github.run_number }}
           prerelease: true
           body: |
-            Automated Android build from commit ${{ github.sha }}.
-            APK and AAB are debug-signed CI builds for testing. A permanent Play upload key is required for production releases.
+            Automated Android debug APK and AAB from commit ${{ github.sha }}.
+            These builds are for testing; production Google Play signing requires the permanent release keystore.
           files: |
             game/build/pvul.apk
             game/build/pvul.aab
