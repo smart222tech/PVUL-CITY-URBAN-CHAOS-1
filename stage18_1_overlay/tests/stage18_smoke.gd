@@ -70,24 +70,30 @@ func _run():
 		await process_frame
 	assert(life_node.traffic.size() == initial_count, "Ambient traffic population must remain stable during runtime")
 
-	for node in world.find_children("*", "AudioStreamPlayer", true, false):
+	# Stop every audio player in the SceneTree, including autoloaded music managers.
+	for node in root.find_children("*", "AudioStreamPlayer", true, false):
 		var player := node as AudioStreamPlayer
 		player.stop()
 		player.stream = null
-	for node in world.find_children("*", "AudioStreamPlayer2D", true, false):
+	for node in root.find_children("*", "AudioStreamPlayer2D", true, false):
 		var player_2d := node as AudioStreamPlayer2D
 		player_2d.stop()
 		player_2d.stream = null
-	for node in world.find_children("*", "AudioStreamPlayer3D", true, false):
+	for node in root.find_children("*", "AudioStreamPlayer3D", true, false):
 		var player_3d := node as AudioStreamPlayer3D
 		player_3d.stop()
 		player_3d.stream = null
+
+	# Give AudioServer time to release MP3 playback handles before the SceneTree exits.
+	for frame in 8:
+		await process_frame
 
 	print("PVUL CITY Stage 18.1 smoke test: traffic respawn, 90-frame runtime, mesh integrity and 3D siren verified")
 	destroyed_entry.clear()
 	fx_node = null
 	life_node = null
 	world.queue_free()
+	await process_frame
 	await process_frame
 	packed = null
 	world = null
