@@ -11,7 +11,16 @@
 - [x] Corrected Android APK export and artifact verification.
 - [ ] Physical Android device test.
 
-## Stage 18.2 — Wanted system and tactical police
+## Stage 18.2 — Vehicle audio integration
+- [x] Add offline CC0 vehicle door open/close recording.
+- [x] Add positional gravel texture to impact events.
+- [x] Preserve existing engine loops, weapon sounds, intro music and police siren.
+- [x] Add CI download checks and Godot audio import smoke test.
+- [x] Android version 0.18.2 / version code 19 and verified debug APK.
+- [ ] Physical Android device test.
+- [ ] Verify redistribution rights for existing Stage 17 MP3 files and owner-supplied visual references.
+
+## Stage 18.3 — Wanted system and tactical police
 - [ ] Expand wanted level progression from 3 to 6 distinct levels.
 - [ ] Escalate police response by level, with clear spawn caps and cooldowns.
 - [ ] Add APC and hostile/heavy police vehicle response at higher wanted levels.
@@ -21,7 +30,7 @@
 - [ ] Preserve current driving, tank, traffic, siren and touch controls.
 - [ ] Godot runtime tests, Android APK export and artifact verification.
 
-## Stage 18.3 — Reference asset conversion and city detail
+## Stage 18.4 — Reference asset conversion and city detail
 - [ ] Extract the vehicle GIF into ordered frames and validate frame timing.
 - [ ] Crop vehicle reference views into individual source images for modeling.
 - [ ] Convert selected character/animal sheets into optimized sprite sequences.
