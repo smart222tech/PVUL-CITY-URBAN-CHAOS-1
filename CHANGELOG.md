@@ -1,5 +1,15 @@
 # Changelog
 
+## Stage 18.2 — 2026-12-29 (CC0 vehicle audio; APK build verified)
+- Added SFXMint CC0-1.0 vehicle door open/close audio, replacing the placeholder procedural door tick.
+- Added a positional gravel sound layer to vehicle impact events.
+- Preserved Stage 17 vehicle engine loops, weapon sounds, cinematic impact, start-screen music and Stage 18.1 proximity police siren.
+- Added CI download/type checks and a Godot smoke test that loads both new MP3 streams.
+- Bumped Android version to 0.18.2 / version code 19.
+- Godot import, Stage 18.1 smoke test, Stage 18.2 audio smoke test and Android APK export passed in [Actions run #52561972358](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52561972358).
+- Artifact: [pvul-city-stage18.2-apk](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52561972358/artifacts/18161237597).
+- Existing Stage 17 audio and owner-supplied visual asset rights still require separate verification; see `stage18_2_overlay/ASSET_LICENSES.md`.
+
 ## Stage 18.1 — 2026-12-29 (PR #8; Android APK build verified)
 - Added delayed ambient traffic respawn after vehicle destruction, maintaining the target population.
 - Added positional 3D police siren audio, active only while a patrol vehicle is nearby and attenuated by distance.
