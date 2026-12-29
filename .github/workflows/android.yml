@@ -6,16 +6,49 @@ jobs:
     container: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          unzip -o "$(ls PVUL_City_Stage*.zip | sort -V | tail -1)" -d game
-          mkdir -p ~/.config/godot ~/.local/share/godot/export_templates game/build
-          cp -r /root/.config/godot/. ~/.config/godot/
-          cp -r /root/.local/share/godot/export_templates/. ~/.local/share/godot/export_templates/
-          cd game
-          godot --headless --import
-          godot --headless --export-debug "Android" build/pvul.apk
-          test -f build/pvul.apk
+      - name: Extract latest stage archive into a unique workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$(find . -maxdepth 1 -type f -name 'PVUL_City_Stage*.zip' -printf '%f\\n' | sort -V | tail -n 1)"
+          test -n "$archive"
+          work_dir="$(mktemp -d "$RUNNER_TEMP/pvul-city.XXXXXX")"
+          echo "PROJECT_DIR=$work_dir" >> "$GITHUB_ENV"
+          unzip -q "$archive" -d "$work_dir"
+          cp -a stage18_1_overlay/. "$work_dir"/
+          test -f "$work_dir/project.godot"
+      - name: Import Godot project
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          mkdir -p build
+          godot --headless --path . --import
+      - name: Run headless runtime and Stage 18.1 smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          godot --headless --path . --quit-after 90 2>&1 | tee runtime.log
+          if grep -E "SCRIPT ERROR:|ERROR:" runtime.log; then
+            echo "Godot runtime reported errors"
+            exit 1
+          fi
+          godot --headless --path . --script res://tests/stage18_smoke.gd 2>&1 | tee stage18-test.log
+          if grep -E "SCRIPT ERROR:|ERROR:" stage18-test.log; then
+            echo "Stage 18.1 smoke test reported errors"
+            exit 1
+          fi
+      - name: Export Android debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          godot --headless --path . --export-debug "Android" build/pvul.apk
+          test -s build/pvul.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: pvul-apk
-          path: game/build/pvul.apk
+          name: pvul-city-stage18.1-apk
+          path: ${{ env.PROJECT_DIR }}/build/pvul.apk
+          if-no-files-found: error
+          retention-days: 30
