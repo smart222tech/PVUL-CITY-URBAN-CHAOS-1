@@ -30,7 +30,7 @@ jobs:
           set -euo pipefail
           cd "$PROJECT_DIR"
           godot --headless --verbose --path . --script res://tests/stage18_smoke.gd 2>&1 | tee stage18-test.log
-          unexpected_errors="$(grep -E "SCRIPT ERROR:|ERROR:" stage18-test.log | grep -v 'ERROR: Parameter "m" is null.' || true)"
+          unexpected_errors="$(grep -E "SCRIPT ERROR:|ERROR:|WARNING: ObjectDB instances leaked|Leaked instance:|Resource still in use:" stage18-test.log | grep -v 'ERROR: Parameter "m" is null.' || true)"
           if [ -n "$unexpected_errors" ]; then
             printf '%s\n' "$unexpected_errors"
             echo "Unexpected Godot script/runtime errors detected"
