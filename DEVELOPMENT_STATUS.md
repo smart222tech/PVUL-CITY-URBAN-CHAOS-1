@@ -1,13 +1,13 @@
 # Development Status
 
 - Project: PVUL CITY — Urban Chaos
-- Current stage: Stage 18.1
+- Current stage: Stage 18.2
 - Source baseline: `PVUL_City_Stage17.zip`
 - Engine: Godot 4.3 / GDScript
 - Target: Android landscape
 - Working branch: `stage-18-asset-structure`
 - Pull request: [#8 — Stage 18.1](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/pull/8)
-- Status: Stage 18.1 APK built and verified in GitHub Actions; physical-device test pending.
+- Status: Stage 18.2 APK built and verified in GitHub Actions; physical-device test and existing asset rights review pending.
 
 ## Stage 18.1 implemented
 - Delayed ambient traffic respawn after vehicle destruction.
@@ -36,3 +36,22 @@ Successful CI build: [run #52560479718](https://github.com/smart222tech/PVUL-CIT
 
 ## Next stage
 Stage 18.2 is planned for six wanted levels, escalating police response, APC/heavy units, tactical police dismount/shooting, player evasion, and distinct capture/death/respawn states. Stage 18.3 handles conversion of the visual reference sheets into individual models, sprites and building assets.
+
+
+## Stage 18.2 implemented
+- Replaced the placeholder vehicle-door tick with an offline SFXMint CC0-1.0 door recording.
+- Added a positional gravel sound layer to vehicle impact events.
+- Preserved the existing engine loops, weapon audio, impact sounds, intro music and Stage 18.1 proximity police siren.
+- CI downloads and validates the MP3s before Godot import; a dedicated smoke test confirms both streams load.
+- Android version 0.18.2 / version code 19.
+
+## Stage 18.2 validation
+- [x] CC0 asset download and MP3 type checks.
+- [x] Godot 4.3 import.
+- [x] Stage 18.1 runtime smoke test.
+- [x] Stage 18.2 audio import smoke test.
+- [x] Android debug APK export.
+- [x] GitHub Actions artifact uploaded: [run #52561972358](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52561972358).
+- [ ] Physical Android device install and runtime test.
+- [ ] AAB export.
+- [ ] Verify rights for existing Stage 17 MP3s and owner-supplied visual references.
