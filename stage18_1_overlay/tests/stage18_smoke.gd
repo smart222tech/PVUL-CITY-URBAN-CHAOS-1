@@ -4,6 +4,23 @@ func _initialize():
 	call_deferred("_run")
 
 func _run():
+	var required_assets := [
+		"res://assets/vehicles/references/vehicle-fleet-reference-sheet.jpg",
+		"res://assets/vehicles/references/vehicle-fleet-animation-reference.gif",
+		"res://assets/characters/animation-references/people-and-animals-animation-sheet.jpg",
+		"res://assets/characters/references/people-and-animals-turnaround-sheet.jpg",
+		"res://assets/world/buildings/references/city-service-buildings-sheet.jpg",
+		"res://assets/characters/references/character-roles-sheet.jpg",
+		"res://assets/characters/references/taxi-driver-turnaround-sheet.jpg",
+		"res://assets/characters/references/pvul-character-roles-sheet.jpg"
+	]
+	for asset_path in required_assets:
+		assert(FileAccess.file_exists(asset_path), "Missing Stage 18 reference asset: " + asset_path)
+		var asset_file := FileAccess.open(asset_path, FileAccess.READ)
+		assert(asset_file != null and asset_file.get_length() > 0, "Empty Stage 18 reference asset: " + asset_path)
+		asset_file = null
+	print("PVUL CITY Stage 18 asset check: " + str(required_assets.size()) + " source assets present and non-empty")
+
 	var packed: PackedScene = load("res://main.tscn")
 	assert(packed != null, "Main scene must load")
 	var world: Node = packed.instantiate()
