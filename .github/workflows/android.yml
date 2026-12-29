@@ -1,21 +1,94 @@
-name: Build APK
-on: [push, workflow_dispatch]
+name: Build Android APK and AAB
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
-  apk:
+  android:
     runs-on: ubuntu-latest
     container: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          unzip -o "$(ls PVUL_City_Stage*.zip | sort -V | tail -1)" -d game
-          mkdir -p ~/.config/godot ~/.local/share/godot/export_templates game/build
-          cp -r /root/.config/godot/. ~/.config/godot/
-          cp -r /root/.local/share/godot/export_templates/. ~/.local/share/godot/export_templates/
-          cd game
-          godot --headless --import
-          godot --headless --export-debug "Android" build/pvul.apk
-          test -f build/pvul.apk
-      - uses: actions/upload-artifact@v4
+
+      - name: Prepare Android signing and build folders
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.android" game/build
+          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=PVUL,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+      - name: Extract latest PVUL City game source
+        run: |
+          set -euo pipefail
+          ZIP="$(find . -maxdepth 1 -name 'PVUL_City_Stage*.zip' -print | sort -V | tail -n 1)"
+          test -n "$ZIP"
+          mkdir -p game
+          unzip -o "$ZIP" -d game
+          cp export_presets.cfg game/export_presets.cfg
+          test -f game/project.godot
+          test -f game/export_presets.cfg
+
+      - name: Import and validate Godot project
+        working-directory: game
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --import
+          godot --headless --path . --quit-after 120
+
+      - name: Install Android build template
+        working-directory: game
+        run: godot --headless --path . --install-android-build-template
+
+      - name: Stamp unique Android version code
+        working-directory: game
+        run: |
+          set -euo pipefail
+          APP_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          sed -i "s/^version\/code=.*/version\/code=$APP_VERSION_CODE/" export_presets.cfg
+
+      - name: Export debug APK
+        working-directory: game
+        run: |
+          set -euo pipefail
+          godot --headless --path . --export-debug "Android" build/pvul.apk
+          test -s build/pvul.apk
+
+      - name: Export debug AAB
+        working-directory: game
+        run: |
+          set -euo pipefail
+          godot --headless --path . --export-debug "Android AAB" build/pvul.aab
+          test -s build/pvul.aab
+
+      - name: Upload APK and AAB artifacts
+        uses: actions/upload-artifact@v4
         with:
-          name: pvul-apk
-          path: game/build/pvul.apk
+          name: pvul-city-android-builds
+          path: |
+            game/build/pvul.apk
+            game/build/pvul.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK and AAB to GitHub Releases
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ci-build-${{ github.run_number }}
+          name: PVUL CITY — Android Build ${{ github.run_number }}
+          prerelease: true
+          body: |
+            Automated Android build from commit ${{ github.sha }}.
+            APK and AAB are debug-signed CI builds for testing. A permanent Play upload key is required for production releases.
+          files: |
+            game/build/pvul.apk
+            game/build/pvul.aab
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
