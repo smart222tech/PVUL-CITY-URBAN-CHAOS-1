@@ -12,6 +12,9 @@ jobs:
   android:
     runs-on: ubuntu-latest
     container: barichello/godot-ci:4.3
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
