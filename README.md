@@ -1,9 +1,21 @@
 # PVUL CITY — Urban Chaos
 
-**Build 001 — Playable City Foundation**  
-Developer: PVUL · Credit: Vibe-coded by PVUL
+**Developer:** PVUL · **Credit:** Vibe-coded by PVUL  
+**Engine:** Godot 4.3 · **Target:** Android landscape
 
-An original top-down urban sandbox prototype built with Godot 4 and GDScript. It takes inspiration from the broad genre conventions of classic top-down open-world driving games while using original procedural visuals, names and gameplay content.
+## Current Development — Stage 18.1 (PR #8, validation in progress)
+
+The current source baseline is `PVUL_City_Stage17.zip`. GitHub Actions extracts that archive into a unique temporary workspace and applies the tracked `stage18_1_overlay/` source changes and project assets.
+
+Stage 18.1 adds:
+- Delayed ambient-traffic respawn after vehicles are destroyed.
+- A positional 3D police siren that is audible only near active patrol vehicles and attenuates with distance.
+- Dark chassis/underbody geometry for generated fleet vehicles and the sedan, addressing hollow undersides when vehicles flip.
+- Android version metadata 0.18.1 / version code 18.
+
+Eight owner-supplied reference files are now included in the overlay and copied into the Godot project during CI. See [Stage 18 Asset Catalog](stage18_1_overlay/ASSET_CATALOG.md) and [Asset Rights Register](stage18_1_overlay/ASSET_LICENSES.md). These are multi-view/reference sheets: they are packaged as source material, not falsely treated as finished runtime models or animation frames. Individual crops, sprite extraction and model integration require separate validation.
+
+**Validation status:** Godot import passed and the Stage 18.1 smoke test passed after orderly audio shutdown. The first APK export attempt failed because the workflow did not restore the Android export templates and signing/editor settings preinstalled in the CI image. The workflow now restores those settings before export; the corrected APK run is pending. No physical-device test or successful Stage 18.1 APK is claimed yet.
 
 ## Build 001 features
 
@@ -33,11 +45,11 @@ An original top-down urban sandbox prototype built with Godot 4 and GDScript. It
 
 ## Android export
 
-The project includes `export_presets.cfg` and a GitHub Actions workflow. Configure Godot Android export templates and Android SDK/JDK in the workflow environment. The workflow produces an APK artifact when the export preset and templates are available. AAB export is included as a separate optional job step and requires release signing configuration.
+The project includes `export_presets.cfg` and a GitHub Actions workflow. Configure Godot Android export templates and Android SDK/JDK for local Android export. CI produces a debug APK only after import, runtime diagnostics and export all pass. AAB export is not yet part of the current Stage 18.1 workflow.
 
 ## Known Build 001 limitations
 
-This is the first playable foundation, not a finished GTA-scale game. Police pursuit, combat, full faction reputation, full mission chains, save slots, audio, detailed vehicle damage, traffic lane AI, and additional districts are planned for later builds. Pedestrian AI is intentionally lightweight. Some world elements are procedural vector art rather than final production assets.
+This is the first playable foundation, not a finished GTA-scale game. Police pursuit, combat, full faction reputation, full mission chains, save slots, detailed vehicle damage, traffic lane AI, audio, detailed assets and additional districts are planned for later builds. Pedestrian AI is intentionally lightweight. Some world elements are procedural vector art rather than final production assets.
 
 ## Controls
 
@@ -70,16 +82,10 @@ pvul_city/
 └── BUILD_REPORT.md
 ```
 
+## Historical milestones
 
-## Current Release — Stage 13: Audio Integration
+### Stage 13 — Audio Integration
+Stage 13 added bundled intro music, weapon audio, vehicle engine loops, impact sounds and a drivable bus. The original Stage 13 CI build is retained in [GitHub Actions](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52362155280).
 
-Stage 13 is the current verified Android build. It adds the bundled PVUL City intro track, separate automatic-fire clips, local engine audio for car/bus/motorcycle/tank, impact audio for collisions and explosion events, and a drivable bus. All audio is packaged locally in the APK; runtime streaming is not required.
-
-Android APK and source archive: [GitHub Actions Stage 13 build](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52362155280).
-
-
-## Current Release — Stage 14: Visual & Physics Polish
-
-Stage 14 builds on the verified Stage 13 audio release. It adds articulated procedural player/pedestrian models with walk-cycle animation, filmic lighting with subtle glow and distance fog, particle-based collision sparks, layered vehicle explosions with smoke and flying debris, and tank armour/ram-through behavior with a widened test gate. The intro music now stops when the start-screen overlay closes.
-
-Android APK and source artifacts: [GitHub Actions Stage 14 build](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429).
+### Stage 14 — Visual & Physics Polish
+Stage 14 added articulated procedural characters, filmic lighting, particle collision feedback, layered explosions and tank ram-through behavior. The original Stage 14 CI build is retained in [GitHub Actions](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429).
