@@ -57,10 +57,6 @@ jobs:
           godot --headless --editor --path . --import
           godot --headless --path . --quit-after 120
 
-      - name: Install Android build template
-        working-directory: game
-        run: godot --headless --path . --install-android-build-template --quit
-
       - name: Stamp unique Android version code
         working-directory: game
         run: |
@@ -79,7 +75,7 @@ jobs:
         working-directory: game
         run: |
           set -euo pipefail
-          godot --headless --path . --export-debug "Android AAB" build/pvul.aab
+          godot --headless --path . --install-android-build-template --export-debug "Android AAB" build/pvul.aab
           test -s build/pvul.aab
 
       - name: Upload APK and AAB artifacts
