@@ -1,40 +1,35 @@
 # Development Status
 
 - Project: PVUL CITY — Urban Chaos
-- Current build: 001
-- Engine: Godot 4.x / GDScript
+- Current stage: Stage 18.1
+- Source baseline: `PVUL_City_Stage17.zip`
+- Engine: Godot 4.3 / GDScript
 - Target: Android landscape
-- Status: Source project created; runtime and Android export require validation in Godot 4.x environment.
+- Working branch: `stage-18-asset-structure`
+- Pull request: [#8 — Stage 18.1](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/pull/8)
+- Status: source changes and smoke test implemented; corrected Android export validation pending.
 
-## Implemented
-Player movement, camera, procedural city, collision, ten drivable cars, touch buttons, pedestrian wandering, one collectible delivery mission, HUD and pause.
-
-## Not yet implemented
-Police AI, combat, gang systems, persistent save slots, audio, advanced traffic, full mission chains and multiple districts.
+## Stage 18.1 implemented
+- Delayed ambient traffic respawn after vehicle destruction.
+- Proximity-only positional 3D police siren.
+- Dark underbody/chassis geometry for generated fleet and sedan models.
+- Android version 0.18.1 / version code 18.
+- Eight owner-provided reference assets copied into the Godot project overlay and documented in `stage18_1_overlay/ASSET_CATALOG.md`.
+- Asset rights are not yet verified; public distribution requires a rights check.
 
 ## Validation
-Static project structure and required files checked. Godot executable is not installed in the current build environment, so engine import, runtime playtest and APK export have not been verified here.
+- [x] Stage17 archive extracted into a unique temporary workspace.
+- [x] Godot 4.3 project import completed.
+- [x] Stage 18.1 smoke test passed: traffic respawn, 2,098 mesh instances scanned, 3D siren initialized, 90-frame runtime and orderly audio/resource shutdown.
+- [x] Identified and fixed the smoke-test audio resource leak.
+- [x] Identified Android export configuration regression: workflow omitted preinstalled export templates and editor signing settings.
+- [x] Restored CI image Godot export templates and editor settings in the workflow.
+- [ ] Corrected Android debug APK export.
+- [ ] APK artifact size and download verification.
+- [ ] Physical-device install and runtime test.
+- [ ] AAB export.
 
+The repeated `ERROR: Parameter "m" is null.` messages originate from Godot 4.3's dummy headless renderer's `mesh_get_surface_count` path. The smoke test independently checks every MeshInstance3D and particle mesh for null/zero-surface data. These diagnostics are surfaced as a CI warning; other script errors, resource leaks and unexpected errors fail the job.
 
-## Current Build — Stage 13 (0.13.0)
-Status: implemented and Android APK export verified.
-
-- Shared audio assets are copied into the Godot project and bundled locally.
-- Godot headless import, editor parse check and short runtime smoke test passed.
-- Android debug APK export passed.
-- A drivable bus was added to exercise the bus engine track.
-
-Build artifacts: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52362155280
-
-
-## Current Build — Stage 14 (0.14.0)
-Status: implemented and Android APK export verified in GitHub Actions.
-
-- Intro music stops when the title overlay closes.
-- Player and pedestrians use articulated procedural humanoid models and walk cycles.
-- Filmic lighting, restrained glow and distance fog are enabled.
-- Impacts use particle sparks; vehicle destruction uses a fireball, smoke, sparks and flying debris.
-- Tank ram destroys nearby vehicles and the tank is immune to vehicle damage.
-- Godot headless import, editor parse, runtime smoke test and Android export passed.
-
-Build: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429
+## Next stage
+Stage 18.2 is planned for six wanted levels, escalating police response, APC/heavy units, tactical police dismount/shooting, player evasion, and distinct capture/death/respawn states. Stage 18.3 handles conversion of the visual reference sheets into individual models, sprites and building assets.
