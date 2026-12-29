@@ -21,16 +21,23 @@ func _run():
 	life_node.update_traffic_respawn(0.1)
 	assert(life_node.traffic.size() == initial_count, "Destroyed traffic must be replaced")
 	assert(life_node.traffic_respawn_pending == 0, "Respawn queue must drain after replacement")
-	var null_meshes: Array[String] = []
+	var invalid_meshes: Array[String] = []
+	var mesh_count := 0
 	for node in world.find_children("*", "MeshInstance3D", true, false):
 		var mesh_node := node as MeshInstance3D
+		mesh_count += 1
 		if mesh_node.mesh == null:
-			null_meshes.append(str(mesh_node.get_path()))
+			invalid_meshes.append(str(mesh_node.get_path()) + " [null mesh]")
+		elif mesh_node.mesh.get_surface_count() == 0:
+			invalid_meshes.append(str(mesh_node.get_path()) + " [" + mesh_node.mesh.get_class() + " has zero surfaces]")
 	for node in world.find_children("*", "CPUParticles3D", true, false):
 		var particles := node as CPUParticles3D
 		if particles.mesh == null:
-			null_meshes.append(str(particles.get_path()) + " [particle mesh]")
-	assert(null_meshes.is_empty(), "Null 3D meshes found: " + str(null_meshes))
+			invalid_meshes.append(str(particles.get_path()) + " [null particle mesh]")
+		elif particles.mesh.get_surface_count() == 0:
+			invalid_meshes.append(str(particles.get_path()) + " [particle mesh has zero surfaces]")
+	assert(invalid_meshes.is_empty(), "Invalid 3D meshes found: " + str(invalid_meshes))
+	print("PVUL CITY Stage 18.1 mesh scan: " + str(mesh_count) + " MeshInstance3D nodes checked")
 	var fx_node = world.get("fx")
 	assert(fx_node != null, "FX manager must be initialized")
 	assert(fx_node.siren is AudioStreamPlayer3D, "Police siren must use 3D audio")
