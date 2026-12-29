@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 def replace_once(path: Path, old: str, new: str) -> None:
-            '\tengine.pitch_scale = (0.8 + s / 14.0) * (clamp(1.35 - m.profile(car)[0] * 0.12, 0.45, 1.35) if car else 1.0)\n',
+    text = path.read_text(encoding="utf-8")
     count = text.count(old)
     if count != 1:
         raise RuntimeError(f"{path}: expected one occurrence, found {count}: {old[:90]!r}")
@@ -110,7 +110,7 @@ def patch_fx(project: Path) -> None:
         fx,
         '\tloop(engine, car != null)\n'
         '\tloop(skid, braking)\n'
-        '\tengine.pitch_scale = 0.8 + s / 14.0\n',
+        '\tengine.pitch_scale = (0.8 + s / 14.0) * (clamp(1.35 - m.profile(car)[0] * 0.12, 0.45, 1.35) if car else 1.0)\n',
         '\tvar engine_kind := "car"\n'
         '\tif car:\n'
         '\t\tvar kind := str(car.get_meta("kind", "car"))\n'
