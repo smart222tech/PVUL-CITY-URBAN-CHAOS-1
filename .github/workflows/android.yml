@@ -47,7 +47,7 @@ jobs:
 
       - name: Install Android build template
         working-directory: game
-        run: godot --headless --path . --install-android-build-template
+        run: godot --headless --path . --install-android-build-template --quit
 
       - name: Stamp unique Android version code
         working-directory: game
