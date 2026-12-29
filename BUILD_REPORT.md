@@ -45,3 +45,31 @@ Rights/licensing are not verified. Do not publish the source sheets in a public 
 
 ### 7. Next stage
 Stage 18.2: six wanted levels, escalating police response, APC/heavy units, tactical police dismount and shooting, player evasion, and distinct capture/death/respawn states. Stage 18.3: convert the reference sheets into game-ready assets.
+
+
+## Stage 18.2 — 2026-12-29
+
+### 1. Version
+- App version: 0.18.2
+- Android version code: 19
+- Source baseline: `PVUL_City_Stage17.zip` + Stage 18.1 and Stage 18.2 overlays
+
+### 2. Implemented
+- Replaced the procedural door tick with the SFXMint CC0 door open/close sample.
+- Added a positional gravel sound layer to vehicle impact events.
+- Preserved the existing engine loops, weapon sounds, cinematic impact, intro music and proximity police siren.
+- Added `stage18_2_overlay/ASSET_CATALOG.md` and an expanded rights register.
+
+### 3. Validation
+- CC0 sample downloads and MP3 type checks: PASS.
+- Godot 4.3 import: PASS.
+- Stage 18.1 runtime smoke test: PASS.
+- Stage 18.2 audio import smoke test: PASS.
+- Android debug APK export: PASS.
+- GitHub Actions run: [#52561972358](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52561972358).
+- Artifact: [pvul-city-stage18.2-apk](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52561972358/artifacts/18161237597).
+- Physical device test: NOT RUN.
+- AAB export: NOT RUN.
+
+### 4. Rights status
+The two new SFXMint samples are from a dataset declaring CC0-1.0. Existing Stage 17 audio files without explicit source/license records and the eight owner-supplied Stage 18.1 visual references remain subject to rights verification. See `stage18_2_overlay/ASSET_LICENSES.md`.
