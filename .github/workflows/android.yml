@@ -17,6 +17,17 @@ jobs:
           unzip -q "$archive" -d "$work_dir"
           cp -a stage18_1_overlay/. "$work_dir"/
           test -f "$work_dir/project.godot"
+      - name: Restore Android export templates and signing settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot" "$HOME/.local/share/godot/export_templates"
+          test -d /root/.config/godot
+          test -d /root/.local/share/godot/export_templates
+          cp -a /root/.config/godot/. "$HOME/.config/godot/"
+          cp -a /root/.local/share/godot/export_templates/. "$HOME/.local/share/godot/export_templates/"
+          test -d "$HOME/.local/share/godot/export_templates/4.3.stable"
+          echo "Godot Android export templates and editor settings restored."
       - name: Import Godot project
         shell: bash
         run: |
