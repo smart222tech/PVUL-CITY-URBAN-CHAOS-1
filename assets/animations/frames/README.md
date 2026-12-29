@@ -1,5 +1,5 @@
 # Animation Frames
 
-Store extracted and processed animation frames or sprite sheets here.
+No individual runtime frames have been extracted yet. The Stage 18.1 reference sheets are packaged under `stage18_1_overlay/assets/characters/animation-references/` and the vehicle GIF under `stage18_1_overlay/assets/vehicles/references/`.
 
-Use consistent frame dimensions, naming, frame order, and documented playback timing. Import and test the result in Godot before wiring it into gameplay.
+Stage 18.3 will extract ordered frames, document frame timing and validate playback in Godot before any animation is connected to gameplay.

@@ -1,5 +1,10 @@
 name: Build APK
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore:
+      - '*.md'
+      - '**/*.md'
+  workflow_dispatch:
 concurrency:
   group: pvul-city-android-${{ github.ref }}
   cancel-in-progress: true

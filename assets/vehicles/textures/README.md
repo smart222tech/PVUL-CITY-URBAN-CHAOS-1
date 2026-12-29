@@ -1,5 +1,5 @@
 # Vehicle Textures
 
-Store vehicle body, interior, glass, wheel, and material textures here.
+Stage 18.1 packages the fleet reference sheet under `stage18_1_overlay/assets/vehicles/references/`. It is imported as a reference texture, not assigned as a full vehicle body/interior texture.
 
-Prefer optimized image formats and sensible texture sizes for Android. Preserve UV/material compatibility with the corresponding models.
+Future production textures must use cropped views and validated UV/material mapping. Keep Android texture sizes and memory use in mind.

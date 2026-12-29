@@ -3,7 +3,7 @@
 **Developer:** PVUL · **Credit:** Vibe-coded by PVUL  
 **Engine:** Godot 4.3 · **Target:** Android landscape
 
-## Current Development — Stage 18.1 (PR #8, validation in progress)
+## Current Development — Stage 18.1 (APK build verified)
 
 The current source baseline is `PVUL_City_Stage17.zip`. GitHub Actions extracts that archive into a unique temporary workspace and applies the tracked `stage18_1_overlay/` source changes and project assets.
 
@@ -13,9 +13,9 @@ Stage 18.1 adds:
 - Dark chassis/underbody geometry for generated fleet vehicles and the sedan, addressing hollow undersides when vehicles flip.
 - Android version metadata 0.18.1 / version code 18.
 
-Eight owner-supplied reference files are now included in the overlay and copied into the Godot project during CI. See [Stage 18 Asset Catalog](stage18_1_overlay/ASSET_CATALOG.md) and [Asset Rights Register](stage18_1_overlay/ASSET_LICENSES.md). These are multi-view/reference sheets: they are packaged as source material, not falsely treated as finished runtime models or animation frames. Individual crops, sprite extraction and model integration require separate validation.
+Eight owner-supplied reference files are included in the overlay and copied into the Godot project during CI. See [Stage 18 Asset Catalog](stage18_1_overlay/ASSET_CATALOG.md) and [Asset Rights Register](stage18_1_overlay/ASSET_LICENSES.md). These are multi-view/reference sheets: they are packaged as source material, not falsely treated as finished runtime models or animation frames.
 
-**Validation status:** Godot import passed and the Stage 18.1 smoke test passed after orderly audio shutdown. The first APK export attempt failed because the workflow did not restore the Android export templates and signing/editor settings preinstalled in the CI image. The workflow now restores those settings before export; the corrected APK run is pending. No physical-device test or successful Stage 18.1 APK is claimed yet.
+**Validation status:** Godot 4.3 import, Stage 18.1 smoke test, Android debug APK export and post-export asset verification all passed in [GitHub Actions run #52560479718](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52560479718). The APK is 64,068,117 bytes (SHA-256 `a5add02af41cf4bcc285eb89b4e1c4dccb176db38b95aa597e09c8d82223c313`). All eight reference files are confirmed inside the APK: seven JPGs imported as Godot textures and the GIF included as a raw source file. [Download the APK artifact](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52560479718/artifacts/18159674108). Physical-device testing and AAB export are still pending.
 
 ## Build 001 features
 

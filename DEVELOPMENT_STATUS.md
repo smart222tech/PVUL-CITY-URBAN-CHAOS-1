@@ -7,7 +7,7 @@
 - Target: Android landscape
 - Working branch: `stage-18-asset-structure`
 - Pull request: [#8 — Stage 18.1](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/pull/8)
-- Status: source changes and smoke test implemented; corrected Android export validation pending.
+- Status: Stage 18.1 APK built and verified in GitHub Actions; physical-device test pending.
 
 ## Stage 18.1 implemented
 - Delayed ambient traffic respawn after vehicle destruction.
@@ -20,16 +20,19 @@
 ## Validation
 - [x] Stage17 archive extracted into a unique temporary workspace.
 - [x] Godot 4.3 project import completed.
-- [x] Stage 18.1 smoke test passed: traffic respawn, 2,098 mesh instances scanned, 3D siren initialized, 90-frame runtime and orderly audio/resource shutdown.
-- [x] Identified and fixed the smoke-test audio resource leak.
-- [x] Identified Android export configuration regression: workflow omitted preinstalled export templates and editor signing settings.
-- [x] Restored CI image Godot export templates and editor settings in the workflow.
-- [ ] Corrected Android debug APK export.
-- [ ] APK artifact size and download verification.
+- [x] Stage 18.1 smoke test passed: traffic respawn, 2,096 mesh instances scanned, 3D siren initialized, 90-frame runtime and orderly audio/resource shutdown.
+- [x] All eight source asset files verified in the extracted project.
+- [x] Corrected Android export templates and signing settings restored in CI.
+- [x] Android debug APK exported and uploaded.
+- [x] APK post-export verification passed: seven JPGs imported as Godot textures and one GIF packaged raw.
+- APK size: 64,068,117 bytes.
+- SHA-256: `a5add02af41cf4bcc285eb89b4e1c4dccb176db38b95aa597e09c8d82223c313`.
 - [ ] Physical-device install and runtime test.
 - [ ] AAB export.
 
-The repeated `ERROR: Parameter "m" is null.` messages originate from Godot 4.3's dummy headless renderer's `mesh_get_surface_count` path. The smoke test independently checks every MeshInstance3D and particle mesh for null/zero-surface data. These diagnostics are surfaced as a CI warning; other script errors, resource leaks and unexpected errors fail the job.
+The successful smoke test scanned 2,096 MeshInstance3D nodes and particle meshes. Godot 4.3's dummy headless renderer still emits repeated `ERROR: Parameter "m" is null.` diagnostics from `mesh_get_surface_count`; these specific renderer diagnostics are surfaced as a warning after the independent integrity scan passes. Other script errors and resource leaks fail CI.
+
+Successful CI build: [run #52560479718](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52560479718). Artifact: [pvul-city-stage18.1-apk](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52560479718/artifacts/18159674108).
 
 ## Next stage
 Stage 18.2 is planned for six wanted levels, escalating police response, APC/heavy units, tactical police dismount/shooting, player evasion, and distinct capture/death/respawn states. Stage 18.3 handles conversion of the visual reference sheets into individual models, sprites and building assets.

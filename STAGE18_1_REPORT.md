@@ -23,16 +23,21 @@ The files are packaged as reference material. Multi-view contact sheets are not 
 ## Validation
 - Godot 4.3 import: PASS.
 - Traffic respawn smoke test: PASS.
-- Mesh scan: PASS; 2,098 MeshInstance3D nodes and particle meshes checked for null/zero-surface data.
+- Mesh scan: PASS; 2,096 MeshInstance3D nodes and particle meshes checked for null/zero-surface data.
 - 90-frame headless runtime: PASS.
 - 3D siren initialization: PASS.
-- Audio/resource shutdown: PASS after stopping audio players, clearing stream references and waiting for deferred deletion.
+- Audio/resource shutdown: PASS after stopping all SceneTree audio players, clearing stream references and waiting for playback handles to release.
 - Dummy-renderer diagnostics: repeated `ERROR: Parameter "m" is null.` from Godot 4.3 `mesh_get_surface_count`; the explicit mesh-integrity scan passes. These specific diagnostics are surfaced as a warning; other script errors and resource leaks fail CI.
-- First APK export attempt: FAIL because the workflow did not restore the Android export templates and editor signing settings preinstalled in the CI image.
-- Corrective change: workflow now copies those templates and settings into the workflow user's HOME before import/export.
-- Corrected Android APK export: PENDING latest GitHub Actions run.
+- Android debug APK export: PASS.
+- APK content check: PASS; seven JPGs imported as Godot textures and the GIF included as a raw file.
 - Physical-device install/runtime: NOT RUN.
 - AAB export: NOT RUN.
 
+## Artifact
+- CI run: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52560479718
+- Artifact: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52560479718/artifacts/18159674108
+- APK size: 64,068,117 bytes.
+- SHA-256: `a5add02af41cf4bcc285eb89b4e1c4dccb176db38b95aa597e09c8d82223c313`.
+
 ## Release gate
-Do not mark Stage 18.1 complete, merge PR #8, or distribute an APK until the corrected CI run passes, a non-empty APK artifact is uploaded and the artifact is checked. Physical-device testing remains separate.
+The CI APK is built and its eight reference assets are verified. Physical-device testing, AAB export and asset redistribution-rights verification remain outstanding. Keep PR #8 unmerged until the owner reviews the APK and the remaining release gates.

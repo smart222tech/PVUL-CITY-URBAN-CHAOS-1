@@ -1,5 +1,5 @@
 # Visual Effects
 
-Store reusable visual-effect assets here, such as particles, impact visuals, smoke textures, and explosion textures.
+Stage 18.1 does not add new runtime visual-effect textures. Existing effects remain unchanged.
 
-Keep effects modular and Android-friendly. Existing gameplay and vehicle behavior must remain unchanged unless a separate stage explicitly modifies them.
+Future reusable particle, impact, smoke and explosion assets should be added here after Android performance and visual validation.

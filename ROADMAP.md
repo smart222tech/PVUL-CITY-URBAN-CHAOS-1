@@ -8,7 +8,7 @@
 - [x] Add eight owner-supplied reference assets to the Godot project overlay.
 - [x] Document asset contents and rights status.
 - [x] Godot import and Stage 18.1 smoke test.
-- [ ] Corrected Android APK export and artifact verification.
+- [x] Corrected Android APK export and artifact verification.
 - [ ] Physical Android device test.
 
 ## Stage 18.2 — Wanted system and tactical police

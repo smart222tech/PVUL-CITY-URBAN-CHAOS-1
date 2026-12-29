@@ -1,5 +1,8 @@
 # Animation Sources
 
-Store original animation source files here (including GIF references).
+The Stage 18.1 source animation references are stored under `stage18_1_overlay/assets/`:
 
-Source files are references only until inspected and converted into a Godot-supported runtime format. Do not load GIF files directly as if they were native animated textures.
+- `vehicles/references/vehicle-fleet-animation-reference.gif`
+- `characters/animation-references/people-and-animals-animation-sheet.jpg`
+
+The GIF is included raw in the APK; the JPG is imported as a reference texture. Neither is wired into runtime animation yet. Extract and validate frames in Stage 18.3 before use.
