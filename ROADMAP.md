@@ -1,57 +1,35 @@
-# Roadmap
+# PVUL CITY Roadmap
 
-## Build 001 — City Foundation (current)
-- [x] Playable character and camera
-- [x] Procedural city block and collision
-- [x] Ten drivable vehicles
-- [x] Touch controls and HUD
-- [x] Basic pedestrians
-- [x] First mission loop and reward
-- [ ] Verified Android APK (requires Godot export environment)
+## Stage 18.1 — World stability and asset preparation
+- [x] Delayed ambient-traffic respawn after destroyed vehicles.
+- [x] Positional 3D police siren with proximity-based audibility and distance attenuation.
+- [x] Closed underbody geometry for generated fleet and sedan models.
+- [x] Android version metadata 0.18.1 / version code 18.
+- [x] Add eight owner-supplied reference assets to the Godot project overlay.
+- [x] Document asset contents and rights status.
+- [x] Godot import and Stage 18.1 smoke test.
+- [ ] Corrected Android APK export and artifact verification.
+- [ ] Physical Android device test.
 
-## Build 002 — Vehicle & Traffic
-- [ ] Vehicle handling profiles, damage states and repair
-- [ ] Road graph, lane following and traffic lights
-- [ ] Improved pedestrian navigation and crowd avoidance
+## Stage 18.2 — Wanted system and tactical police
+- [ ] Expand wanted level progression from 3 to 6 distinct levels.
+- [ ] Escalate police response by level, with clear spawn caps and cooldowns.
+- [ ] Add APC and hostile/heavy police vehicle response at higher wanted levels.
+- [ ] Add police dismount and ranged attack behavior with line-of-sight and cooldown checks.
+- [ ] Add player evasion/search behavior and prevent unfair instant detection.
+- [ ] Add distinct capture, death and respawn states/messages/animations.
+- [ ] Preserve current driving, tank, traffic, siren and touch controls.
+- [ ] Godot runtime tests, Android APK export and artifact verification.
 
-## Build 003 — Police & Wanted
-- [ ] Wanted heat and detection
-- [ ] Police patrol, pursuit, search and roadblocks
-- [ ] Arrest and respawn loop
+## Stage 18.3 — Reference asset conversion and city detail
+- [ ] Extract the vehicle GIF into ordered frames and validate frame timing.
+- [ ] Crop vehicle reference views into individual source images for modeling.
+- [ ] Convert selected character/animal sheets into optimized sprite sequences.
+- [ ] Build city service buildings from the building reference sheet.
+- [ ] Add taxi driver, paramedic, firefighter and military NPC variants.
+- [ ] Validate model scale, collision, pivots, UVs and Android memory usage.
 
-## Build 004 — Combat & Pickups
-- [ ] Weapons, aiming, ammunition and damage
-- [ ] Health, armor and pickup system
-
-## Build 005 — Gangs & Missions
-- [ ] Three original factions and territories
-- [ ] Independent faction reputation
-- [ ] Mission framework, phone missions and objective chains
-
-## Build 006 — World & Progression
-- [ ] Additional districts
-- [ ] Full map, garages, shops and side activities
-- [ ] Save/load and progression
-
-## Build 007 — Polish
-- [ ] Audio and original radio stations
-- [ ] Improved assets, lighting and weather
-- [ ] Localization: English, German, Russian, Ukrainian
-- [ ] Performance profiling and device QA
-
-
-## Stage 13 — Completed
-- [x] Start-screen music bundled and connected to the existing intro sequence.
-- [x] Weapon audio routing for pistol/shotgun and automatic fire.
-- [x] Vehicle engine loops for car, bus, motorcycle and tank.
-- [x] Impact sound routing for collisions and explosion events.
-- [x] Android APK exported and verified in CI.
-
-
-## Stage 14 — Completed
-- [x] Articulated player and pedestrian models with procedural walk-cycle animation.
-- [x] Improved lighting, filmic tonemapping, subtle glow and distance fog.
-- [x] Particle collision feedback and layered explosions with smoke and flying debris.
-- [x] Tank ram-through behavior, vehicle destruction and armour immunity.
-- [x] Start-screen music stops at gameplay transition.
-- [x] Godot import, parse, headless runtime and Android APK export verified.
+## Earlier milestones
+- Stage 14: procedural characters, lighting, particles, explosions and tank behavior.
+- Stage 13: bundled audio, vehicle engine loops, impact sounds and drivable bus.
+- Build 001: playable city foundation, player, cars, pedestrians, mission and HUD.
