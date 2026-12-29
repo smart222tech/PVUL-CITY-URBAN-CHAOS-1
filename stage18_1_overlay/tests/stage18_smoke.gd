@@ -44,4 +44,5 @@ func _run():
 	assert(fx_node.siren.stream != null, "Police siren stream must exist")
 	print("PVUL CITY Stage 18.1 smoke test: traffic respawn, mesh integrity and 3D siren verified")
 	world.queue_free()
+	await process_frame
 	quit()
