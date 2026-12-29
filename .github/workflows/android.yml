@@ -10,7 +10,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          archive="$(find . -maxdepth 1 -type f -name 'PVUL_City_Stage*.zip' -printf '%f\\n' | sort -V | tail -n 1)"
+          archive="$(ls -1 PVUL_City_Stage*.zip | sort -V | tail -n 1)"
           test -n "$archive"
           work_dir="$(mktemp -d "$RUNNER_TEMP/pvul-city.XXXXXX")"
           echo "PROJECT_DIR=$work_dir" >> "$GITHUB_ENV"
