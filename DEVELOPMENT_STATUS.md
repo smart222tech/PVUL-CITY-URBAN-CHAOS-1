@@ -1,40 +1,38 @@
 # Development Status
 
 - Project: PVUL CITY — Urban Chaos
-- Current build: 001
-- Engine: Godot 4.x / GDScript
+- Current stage: Stage 18.1
+- Source baseline: `PVUL_City_Stage17.zip`
+- Engine: Godot 4.3 / GDScript
 - Target: Android landscape
-- Status: Source project created; runtime and Android export require validation in Godot 4.x environment.
+- Working branch: `stage-18-asset-structure`
+- Pull request: [#8 — Stage 18.1](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/pull/8)
+- Status: Stage 18.1 APK built and verified in GitHub Actions; physical-device test pending.
 
-## Implemented
-Player movement, camera, procedural city, collision, ten drivable cars, touch buttons, pedestrian wandering, one collectible delivery mission, HUD and pause.
-
-## Not yet implemented
-Police AI, combat, gang systems, persistent save slots, audio, advanced traffic, full mission chains and multiple districts.
+## Stage 18.1 implemented
+- Delayed ambient traffic respawn after vehicle destruction.
+- Proximity-only positional 3D police siren.
+- Dark underbody/chassis geometry for generated fleet and sedan models.
+- Android version 0.18.1 / version code 18.
+- Eight owner-provided reference assets copied into the Godot project overlay and documented in `stage18_1_overlay/ASSET_CATALOG.md`.
+- Asset rights are not yet verified; public distribution requires a rights check.
 
 ## Validation
-Static project structure and required files checked. Godot executable is not installed in the current build environment, so engine import, runtime playtest and APK export have not been verified here.
+- [x] Stage17 archive extracted into a unique temporary workspace.
+- [x] Godot 4.3 project import completed.
+- [x] Stage 18.1 smoke test passed: traffic respawn, 2,096 mesh instances scanned, 3D siren initialized, 90-frame runtime and orderly audio/resource shutdown.
+- [x] All eight source asset files verified in the extracted project.
+- [x] Corrected Android export templates and signing settings restored in CI.
+- [x] Android debug APK exported and uploaded.
+- [x] APK post-export verification passed: seven JPGs imported as Godot textures and one GIF packaged raw.
+- APK size: 64,068,117 bytes.
+- SHA-256: `a5add02af41cf4bcc285eb89b4e1c4dccb176db38b95aa597e09c8d82223c313`.
+- [ ] Physical-device install and runtime test.
+- [ ] AAB export.
 
+The successful smoke test scanned 2,096 MeshInstance3D nodes and particle meshes. Godot 4.3's dummy headless renderer still emits repeated `ERROR: Parameter "m" is null.` diagnostics from `mesh_get_surface_count`; these specific renderer diagnostics are surfaced as a warning after the independent integrity scan passes. Other script errors and resource leaks fail CI.
 
-## Current Build — Stage 13 (0.13.0)
-Status: implemented and Android APK export verified.
+Successful CI build: [run #52560479718](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52560479718). Artifact: [pvul-city-stage18.1-apk](https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52560479718/artifacts/18159674108).
 
-- Shared audio assets are copied into the Godot project and bundled locally.
-- Godot headless import, editor parse check and short runtime smoke test passed.
-- Android debug APK export passed.
-- A drivable bus was added to exercise the bus engine track.
-
-Build artifacts: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52362155280
-
-
-## Current Build — Stage 14 (0.14.0)
-Status: implemented and Android APK export verified in GitHub Actions.
-
-- Intro music stops when the title overlay closes.
-- Player and pedestrians use articulated procedural humanoid models and walk cycles.
-- Filmic lighting, restrained glow and distance fog are enabled.
-- Impacts use particle sparks; vehicle destruction uses a fireball, smoke, sparks and flying debris.
-- Tank ram destroys nearby vehicles and the tank is immune to vehicle damage.
-- Godot headless import, editor parse, runtime smoke test and Android export passed.
-
-Build: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429
+## Next stage
+Stage 18.2 is planned for six wanted levels, escalating police response, APC/heavy units, tactical police dismount/shooting, player evasion, and distinct capture/death/respawn states. Stage 18.3 handles conversion of the visual reference sheets into individual models, sprites and building assets.
