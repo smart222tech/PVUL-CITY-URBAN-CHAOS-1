@@ -1,63 +1,41 @@
-# Build Report — Build 001
+# Build Report
 
-## 1. Build number
-001
+## Stage 18.1 — 2026-12-29
 
-## 2. Implemented features
-- Playable top-down character
-- Smooth camera follow with world bounds
-- Procedural city grid and building collision
-- Ten drivable vehicles
-- Arcade acceleration, braking and steering
-- Vehicle enter/exit
-- Twenty-six wandering pedestrians
-- Telephone booth mission and package collection reward
-- HUD, pause and touch controls
+### 1. Version
+- App version: 0.18.1
+- Android version code: 18
+- Source baseline: `PVUL_City_Stage17.zip`
 
-## 3. Created files
-See README.md project structure.
+### 2. Implemented
+- Delayed ambient traffic respawn after destroyed vehicles.
+- Proximity-based positional 3D police siren.
+- Dark underbody/chassis geometry for generated fleet and sedan models.
+- Eight owner-provided visual references copied into the Godot project overlay.
+- Asset catalog and rights register.
 
-## 4. Architecture
-Small modular GDScript components: PlayerCharacter, VehicleCar, CityPedestrian and world controller. Content is created procedurally for the first build.
+### 3. Validation
+- Godot import: PASS.
+- Stage 18.1 smoke test: PASS.
+- Traffic respawn test: PASS.
+- Mesh integrity scan: 2,098 MeshInstance3D nodes checked; particle meshes checked for null/zero surfaces.
+- 90-frame headless runtime: PASS.
+- 3D siren initialization: PASS.
+- Audio/resource shutdown: PASS after stopping streams, clearing player references and waiting for deferred deletion.
+- Android APK export: PENDING. First attempt failed because the updated workflow omitted the Godot CI image's preinstalled Android export templates and editor signing settings. The workflow has been corrected to restore both before export.
+- Physical device test: NOT RUN.
+- AAB export: NOT RUN.
 
-## 5. Test results
-- File and project structure: checked.
-- Godot parser/import: NOT RUN (Godot executable unavailable).
-- Runtime gameplay: NOT RUN.
-- Android APK/AAB export: NOT RUN.
+### 4. Known diagnostics
+Godot 4.3 headless dummy rendering emits repeated `ERROR: Parameter "m" is null.` from `mesh_get_surface_count`. The test independently scans all generated meshes and particles. These specific dummy-renderer diagnostics are treated as warnings only after the integrity scan passes. Other script errors and resource leaks remain fatal.
 
-## 6. Known issues
-- Build 001 is a foundation, not a complete open-world game.
-- Pedestrian navigation is basic wandering, not a city-wide pathfinding system.
-- Mission completion currently uses proximity to the package marker.
-- No persistence, combat, police or faction systems yet.
+### 5. Asset integration status
+All eight owner-provided references are copied into `stage18_1_overlay/assets/` and are copied into the extracted Godot project by CI. The Android preset exports all resources. The references are packaged source material; they are not yet individually cropped into production textures, models or animation frames. See `stage18_1_overlay/ASSET_CATALOG.md`.
 
-## 7. Build status
-Source project packaged. APK/AAB not generated or claimed.
+Rights/licensing are not verified. Do not publish the source sheets in a public release until redistribution rights are confirmed.
 
-## 8. Next cycle
-Build 002: vehicle tuning, road graph, lane-following traffic, traffic lights and improved pedestrian navigation.
+### 6. Artifacts
+No successful Stage 18.1 APK artifact is claimed yet. The corrected GitHub Actions run must pass and the artifact must be checked before release.
 
-
-## Stage 13 — 2026-12-28
-
-- Source: `PVUL_City_Stage12.zip` plus the shared `PVUL-GAME-audio-ASSETS` repository.
-- Version metadata: `0.13.0` / Android version code `13` where supported by the export preset.
-- Audio: intro Trap Beat, automatic fire, existing gunshot, car/bus/motorcycle/tank engines, cinematic impact.
-- Gameplay: added a drivable bus; impact sound is routed to collision, grenade blast and vehicle destruction events.
-- Validation: asset-copy validation passed; Godot headless import passed; editor parse check passed; headless runtime smoke test passed; Android debug APK export passed.
-- Artifact: `pvul-city-stage13-apk` (54,186,779 bytes), `pvul-city-stage13-source`.
-- CI run: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52362155280
-
-
-## Stage 14 — 2026-12-28
-
-- Version: 0.14.0 / Android version code 14.
-- Audio behavior: start-screen music is stopped and freed when the intro overlay closes; Stage 13 gameplay audio is preserved.
-- Characters: player and 40 pedestrians use articulated capsule/sphere humanoid meshes with procedural arm/leg gait animation.
-- Rendering: filmic tonemapping, subtle glow, distance fog, improved lighting and material roughness.
-- Impacts: collision sparks; vehicle destruction uses layered fireball, smoke, sparks and animated debris pieces.
-- Tank: widened base exit, added a test vehicle in the lane, tank ram destroys vehicles and preserves tank health/momentum.
-- Validation: Stage 13 audio baseline generation passed; Stage 14 patch script passed; Godot headless import passed; editor parse check passed; headless runtime smoke test passed; Android debug APK export passed.
-- Artifact: `pvul-city-stage14-apk` (54,194,954 bytes); source artifact `pvul-city-stage14-source`.
-- CI run: https://github.com/smart222tech/PVUL-CITY-URBAN-CHAOS-1/actions/runs/52366814429
+### 7. Next stage
+Stage 18.2: six wanted levels, escalating police response, APC/heavy units, tactical police dismount and shooting, player evasion, and distinct capture/death/respawn states. Stage 18.3: convert the reference sheets into game-ready assets.
