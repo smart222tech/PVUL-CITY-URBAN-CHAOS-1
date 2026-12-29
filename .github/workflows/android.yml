@@ -24,19 +24,15 @@ jobs:
           cd "$PROJECT_DIR"
           mkdir -p build
           godot --headless --path . --import
-      - name: Run headless runtime and Stage 18.1 smoke tests
+      - name: Run Stage 18.1 diagnostics and headless runtime
         shell: bash
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
-          godot --headless --path . --quit-after 90 2>&1 | tee runtime.log
-          if grep -E "SCRIPT ERROR:|ERROR:" runtime.log; then
-            echo "Godot runtime reported errors"
-            exit 1
-          fi
-          godot --headless --path . --script res://tests/stage18_smoke.gd 2>&1 | tee stage18-test.log
-          if grep -E "SCRIPT ERROR:|ERROR:" stage18-test.log; then
-            echo "Stage 18.1 smoke test reported errors"
+          godot --headless --verbose --path . --script res://tests/stage18_smoke.gd 2>&1 | tee stage18-test.log
+          godot --headless --verbose --path . --quit-after 90 2>&1 | tee runtime.log
+          if grep -E "SCRIPT ERROR:|ERROR:" stage18-test.log runtime.log; then
+            echo "Godot reported runtime or mesh-integrity errors"
             exit 1
           fi
       - name: Export Android debug APK
