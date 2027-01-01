@@ -102,6 +102,7 @@ jobs:
           set -euo pipefail
           "$GODOT" --headless --path game --install-android-build-template --export-debug "Android AAB" "$GITHUB_WORKSPACE/game/build/pvul.aab"
           test -s game/build/pvul.aab
+          ci/signing.sh sign game/build/pvul.aab
 
       - name: Check the signatures
         run: |
