@@ -52,3 +52,42 @@ func get_in(v: Node3D):
 	await until(func():
 		m.life.wanted = 0
 		return m.car != null and not m.busy, 300)
+
+# ---- Stage 45: fingers and vehicles ----
+func finger(i: int, at: Vector2, down: bool) -> InputEventScreenTouch:
+	var e := InputEventScreenTouch.new()
+	e.index = i
+	e.position = at
+	e.pressed = down
+	return e
+
+func swipe(i: int, at: Vector2, by: Vector2) -> InputEventScreenDrag:
+	var e := InputEventScreenDrag.new()
+	e.index = i
+	e.position = at
+	e.relative = by
+	return e
+
+func put(type: String, at: Vector3, yaw: float) -> CharacterBody3D:
+	m.make_car(at, Color("c0392b"), yaw)
+	m.skin(m.cars[-1], type)
+	return m.cars[-1]
+
+# behind the wheel at once, for what is not about getting in
+func sit(v: CharacterBody3D, speed: float):
+	m.car = v
+	m.player.hide()
+	m.speed = speed
+	m.drive45.take(v)
+	m.focus = v.position
+
+func away(v: Node3D):
+	m.held.clear()
+	m.car = null
+	m.cars.erase(v)
+	v.queue_free()
+
+func clear():
+	for e in m.life.traffic.duplicate():
+		e.b.queue_free()
+	m.life.traffic.clear()
