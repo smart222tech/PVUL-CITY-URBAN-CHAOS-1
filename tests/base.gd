@@ -1,0 +1,49 @@
+extends Node
+# Shared part of all game tests. run.sh starts the real game with one test as an autoload.
+# Every check prints PASS or FAIL; the runner also fails on script errors and on a missing END line.
+var m: Node
+var bad := 0
+
+func check(what: String, ok: bool, info = ""):
+	if not ok:
+		bad += 1
+	print("%s %s  %s" % ["PASS" if ok else "FAIL", what, str(info)])
+
+func wait(n: int):
+	for i in n:
+		await get_tree().physics_frame
+
+func until(cond: Callable, most: int) -> bool:
+	for i in most:
+		if cond.call():
+			return true
+		await get_tree().physics_frame
+	return cond.call()
+
+func _ready():
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	await get_tree().process_frame
+	m = get_tree().current_scene
+	await until(func(): return not m.busy and not get_tree().paused, 1200)
+	await wait(200)
+	await run()
+	print("END failed=%d" % bad)
+	get_tree().quit(1 if bad > 0 else 0)
+
+func run():
+	pass
+
+# the player gets into an ordinary car and the police stay out of it
+func drive_any():
+	for c in m.cars:
+		if not c.has_meta("kind") and not c.has_meta("flipped") and c != m.missions.prize:
+			await get_in(c)
+			return
+
+func get_in(v: Node3D):
+	m.player.global_position = v.global_position + v.basis.x * 2.3
+	await wait(2)
+	m.toggle_car()
+	await until(func():
+		m.life.wanted = 0
+		return m.car != null and not m.busy, 300)

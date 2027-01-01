@@ -12,10 +12,13 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
     steps:
       - uses: actions/checkout@v4
+
+      - name: Load the permanent signing key
+        env:
+          PVUL_SIGNING_KEY: ${{ secrets.PVUL_SIGNING_KEY }}
+        run: ci/signing.sh prepare
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -51,14 +54,6 @@ jobs:
           test -f "$TEMPLATE_DIR/android_release.apk"
           test -f "$TEMPLATE_DIR/android_source.zip"
 
-      - name: Create CI debug keystore
-        run: |
-          set -euo pipefail
-          mkdir -p "$HOME/.android"
-          keytool -genkeypair -noprompt -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=PVUL,C=US" -keyalg RSA -keysize 2048 -validity 10000
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
-
       - name: Extract latest PVUL City game source
         run: |
           set -euo pipefail
@@ -69,18 +64,31 @@ jobs:
           cp export_presets.cfg game/export_presets.cfg
           test -f game/project.godot
           test -f game/export_presets.cfg
+          STAGE="$(basename "$ZIP" .zip | sed 's/PVUL_City_Stage//; s/_.*//')"
+          echo "STAGE=$STAGE" >> "$GITHUB_ENV"
+          echo "APP_VERSION=0.$STAGE.$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
 
       - name: Import and validate Godot project
         run: |
           set -euo pipefail
-          "$GODOT" --headless --editor --path game --import
-          "$GODOT" --headless --path game --quit-after 120
+          "$GODOT" --headless --editor --path game --import 2>&1 | tee import.log
+          ci/check_log.sh import.log "Import"
+          "$GODOT" --headless --path game --fixed-fps 60 --quit-after 900 > start.log 2>&1
+          ci/check_log.sh start.log "Start"
+
+      - name: Run the game tests
+        run: |
+          command -v xvfb-run > /dev/null || { sudo apt-get update -q; sudo apt-get install -y -q xvfb libgl1-mesa-dri; }
+          tests/run.sh game
 
       - name: Stamp unique Android version code
         run: |
           set -euo pipefail
           APP_VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
           sed -i "s/^version\/code=.*/version\/code=$APP_VERSION_CODE/" game/export_presets.cfg
+          sed -i "s/^version\/name=.*/version\/name=\"$APP_VERSION\"/" game/export_presets.cfg
+          sed -i "s/^config\/version=.*/config\/version=\"$APP_VERSION\"/" game/project.godot
+          grep -q "config/version=\"$APP_VERSION\"" game/project.godot
 
       - name: Export debug APK
         run: |
@@ -94,6 +102,11 @@ jobs:
           set -euo pipefail
           "$GODOT" --headless --path game --install-android-build-template --export-debug "Android AAB" "$GITHUB_WORKSPACE/game/build/pvul.aab"
           test -s game/build/pvul.aab
+
+      - name: Check the signatures
+        run: |
+          ci/signing.sh verify game/build/pvul.apk
+          ci/signing.sh verify game/build/pvul.aab
 
       - name: Upload APK and AAB artifacts
         uses: actions/upload-artifact@v4
@@ -111,11 +124,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ci-build-${{ github.run_number }}
-          name: PVUL CITY — Android Build ${{ github.run_number }}
+          name: PVUL CITY — Stage ${{ env.STAGE }} (build ${{ github.run_number }})
           prerelease: true
           body: |
             Automated Android debug APK and AAB from commit ${{ github.sha }}.
-            These builds are for testing; production Google Play signing requires the permanent release keystore.
+            Version ${{ env.APP_VERSION }}. Signed with the permanent PVUL CITY key: from Stage 42 on, new versions install over the old one.
           files: |
             game/build/pvul.apk
             game/build/pvul.aab
