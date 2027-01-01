@@ -28,10 +28,46 @@ func drive_to(t: Node3D):
 func done(n: int):
 	check("mission %d done" % n, ms.done_count == n, ms.done_count)
 
+# every place a mission can send the player to can be reached from the road
+func places():
+	var bad_places := []
+	for i in 150:
+		var p: Vector3 = ms.spot(35.0, 110.0)
+		if not ms.is_free(p, 0.7):
+			bad_places.append(p)
+	check("mission places are free", bad_places.is_empty(), bad_places)
+	bad_places = []
+	for i in 150:
+		var p: Vector3 = m.jobs.spot(35.0, 110.0)
+		if not ms.is_free(p, 0.7):
+			bad_places.append(p)
+	check("job places are free", bad_places.is_empty(), bad_places)
+	for p in [["boss", ms.BOSS_POS + Vector3(-1.2, 0, 1.2)], ["workshop", ms.GARAGE], ["hideout", ms.HIDEOUT]]:
+		check(p[0] + " is free", ms.is_free(p[1], 0.7))
+	ms.begin("heist")
+	check("bank door is free", ms.is_free(ms.address.position, 0.7), ms.address.position)
+	await wait(2)
+	check("target has a light", ms.beacon.visible)
+	m.hud.end("busted", m.hud.STATION)
+	await wait(5)
+	check("arrest ends the mission", ms.active == "")
+	await until(func(): return m.hud.overlay == null, 500)
+	await talk()
+	ms.begin("rival")
+	var r = ms.rival
+	m.life.traffic.erase(r)
+	r.b.queue_free()
+	await wait(5)
+	check("a rival that left is no victory", ms.active == "" and ms.done_count == 0)
+	await talk()
+
 func run():
 	ms = m.missions
 	ms.done_count = 0
 	m.daynight.t = 0.45
+	m.player.position = ms.BOSS_POS + Vector3(-1.2, 0, 1.2)
+	await wait(5)
+	await places()
 	m.player.position = ms.BOSS_POS + Vector3(-1.2, 0, 1.2)
 	await wait(5)
 	await offer("delivery")

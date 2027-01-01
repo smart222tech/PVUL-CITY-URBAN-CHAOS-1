@@ -23,7 +23,12 @@ func until(cond: Callable, most: int) -> bool:
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	await get_tree().process_frame
+	# boot.gd shows its cover first and builds the city under it
+	while get_tree().current_scene == null or not "menu41" in get_tree().current_scene or get_tree().root.has_node("Boot"):
+		await get_tree().process_frame
 	m = get_tree().current_scene
+	if get_script().resource_path.ends_with("test_run.gd") and has_method("run_start"):
+		await call("run_start")
 	await until(func(): return not m.busy and not get_tree().paused, 1200)
 	await wait(200)
 	await run()

@@ -73,8 +73,9 @@ jobs:
           set -euo pipefail
           "$GODOT" --headless --editor --path game --import 2>&1 | tee import.log
           ci/check_log.sh import.log "Import"
-          "$GODOT" --headless --path game --fixed-fps 60 --quit-after 900 > start.log 2>&1
+          "$GODOT" --headless --path game --fixed-fps 60 --quit-after 3000 > start.log 2>&1
           ci/check_log.sh start.log "Start"
+          grep -q "PVUL CITY: ready" start.log || { echo "::error::The city was not built"; exit 1; }
 
       - name: Run the game tests
         run: |

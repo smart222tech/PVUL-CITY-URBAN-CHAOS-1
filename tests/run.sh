@@ -4,7 +4,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 GAME="$(cd "$1" && pwd)"; shift
-TESTS=("$@"); [ ${#TESTS[@]} -gt 0 ] || TESTS=(missions destruction saves interface)
+TESTS=("$@"); [ ${#TESTS[@]} -gt 0 ] || TESTS=(missions destruction saves interface start)
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
 one() {
@@ -17,9 +17,12 @@ one() {
   local RUN=("$GODOT" --headless)
   # the interface needs a real window: sizes and touch areas are wrong without one
   [ "$t" = interface ] && RUN=(xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720)
+  [ "$t" = start ] && RUN=(xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --rendering-driver opengl3 --audio-driver Dummy --resolution 1280x720)
+  local u="$home/godot/app_userdata/PVUL CITY"; mkdir -p "$u"
+  # only the start test sees the questions of the first start; no frame limit, tests run as fast as they can
+  [ "$t" = start ] || printf '[start]\ndone=true\n[play]\ncap=0\ncap_chosen=true\n' > "$u/cfg.ini"
   if [ "$t" = saves ]; then
-    local u="$home/godot/app_userdata/PVUL City"; mkdir -p "$u"
-    printf '[game]\nlang="de"\n[play]\nsize=1.2\ncam=1.3\nshake=false\ncap=30\n' > "$u/cfg.ini"
+    printf '[game]\nlang="de"\n[play]\nsize=1.2\ncam=1.3\nshake=false\ncap=30\n[start]\ndone=true\n' > "$u/cfg.ini"
     printf '[save]\npos=Vector3(20, 0, 12)\n' > "$u/save.ini"
     printf '[story]\ndone=3\n' > "$u/story.ini"
     printf '[m2]\ncash=555\nbank=0\nowned=["fist", "pistol"]\nbonus=""\nclip={"pistol": 5}\nreserve={"pistol": 9}\n' > "$u/money.ini"
