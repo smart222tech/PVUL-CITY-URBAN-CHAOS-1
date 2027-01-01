@@ -106,7 +106,10 @@ func run():
 	done(4)
 	await offer("gang")
 	m.player.position = ms.npcs[0].n.position + Vector3(6, 0, 0)
-	await wait(60)
+	await wait(12)
+	var foe: Node3D = ms.npcs[0].n
+	check("attackers face the hero", (-foe.basis.z).dot((m.player.position - foe.position).normalized()) > 0.8)
+	await wait(48)
 	for i in 14:
 		for e in ms.npcs:
 			if e.state != "down":
