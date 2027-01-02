@@ -30,6 +30,7 @@ func _ready():
 	if get_script().resource_path.ends_with("test_run.gd") and has_method("run_start"):
 		await call("run_start")
 	await until(func(): return not m.busy and not get_tree().paused, 1200)
+	m.weather59.mode = "dry"      # no rain by chance: grip would change the results
 	await wait(200)
 	await run()
 	print("END failed=%d" % bad)

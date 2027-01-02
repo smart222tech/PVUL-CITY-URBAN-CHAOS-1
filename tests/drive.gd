@@ -2,6 +2,9 @@ extends "res://test_base.gd"
 # Stage 45: weight, jumps, doors, two-wheelers, things that break
 
 func run():
+	await wet_roads()
+	await drifting()
+	await panel()
 	m.slowmo39.enabled = false
 	clear()
 	await weight()
@@ -199,3 +202,130 @@ func breaking():
 	check("a hit animal tumbles", a.down > 0.0 and a.body.global_position.y < 0.6, a.body.global_position)
 	await wait(330)
 	check("and runs away", a.down <= 0.0 and absf(a.body.rotation.z) < 0.3)
+
+# ---- Stage 59: rain, slides, nitro, the controls of a car ----
+func slide_run(hand: bool, wet: float) -> Dictionary:
+	clear()
+	m.weather59.wet = wet
+	m.weather59.mode = "rain" if wet > 0.0 else "dry"
+	m.slowmo39.enabled = false
+	var v := put("coupe", Vector3(-317, 0, 60), 0.0)
+	await wait(3)
+	v.collision_mask = 0           # open ground: nothing in the way
+	v.collision_layer = 0
+	sit(v, 17.0)
+	m.held[9] = "gas"
+	m.joy = Vector2(1, 0)
+	if hand:
+		m.held[8] = "hand"
+	await wait(30)
+	m.held.erase(8)
+	await wait(50)
+	var r := {"angle": absf(m.drift59.angle), "slide": m.drift59.slide, "points": m.drift59.points, "times": m.drift59.times}
+	var cash: int = m.money.cash
+	# caught by steering against it
+	m.joy.x = -0.5
+	await wait(40)
+	m.joy.x = 0.0
+	await wait(70)
+	r.after = absf(m.drift59.angle)
+	r.speed = m.speed
+	await wait(70)
+	r.paid = m.money.cash - cash
+	away(v)
+	m.joy = Vector2.ZERO
+	await wait(2)
+	return r
+
+func wet_roads():
+	var W = m.weather59
+	check("dry roads hold fully and carry no water", W.grip() == 1.0 and W.wet == 0.0 and W.layer_mats[0].next_pass == null, [W.grip(), W.wet])
+	W.mode = "rain"
+	W.wet = 0.0
+	await until(func(): return W.rain > 0.95, 1000)
+	check("rain sets in by itself", W.rain > 0.95 and W.drop_node.visible and W.sound.playing, W.rain)
+	W.wet = 1.0
+	await wait(3)
+	check("wet asphalt gets its mirror and less grip", W.layer_mats[0].next_pass == W.wet_mt and W.grip() < 0.8, W.grip())
+	var stop := []
+	for wet in [0.0, 1.0]:
+		clear()
+		W.mode = "rain" if wet > 0.0 else "dry"
+		W.wet = wet
+		var v := put("sedan", Vector3(-318, 0, 61), 0.0)
+		await wait(3)
+		sit(v, 15.0)
+		m.joy = Vector2(0.7, 0)
+		await wait(45)
+		stop.append(absf(wrapf(v.rotation.y, -PI, PI)))
+		m.joy = Vector2.ZERO
+		away(v)
+		await wait(2)
+	check("the same bend is wider in the wet", stop[1] < stop[0] - 0.04, stop)
+	W.mode = "dry"
+	W.wet = 0.5
+	await wait(150)
+	check("the roads dry again", W.wet == 0.0 and W.layer_mats[0].next_pass == null, W.wet)
+
+func drifting():
+	var a := await slide_run(true, 0.0)
+	check("the handbrake lets the tail go", a.angle > 0.45 and a.slide > 0.5, a)
+	check("steering against it catches the car", a.after < 0.15 and a.speed > 12.0, a)
+	check("a drift brings points, a multiplier and money", a.points > 200.0 and a.times > 1.2 and a.paid > 8, a)
+	var b := await slide_run(false, 0.0)
+	var c := await slide_run(false, 1.0)
+	check("gas alone: no slide on dry ground, a slide on wet", b.slide < 0.1 and c.slide > 0.5, [b, c])
+	m.weather59.wet = 0.0
+	m.weather59.mode = "dry"
+	m.drift59.points = 900.0
+	m.drift59.drop()
+	check("a crash costs the points", m.drift59.points == 0.0)
+	var fast := []
+	for nitro in [false, true]:
+		clear()
+		var v := put("coupe", Vector3(-318, 0, 90), 0.0)
+		await wait(3)
+		v.collision_mask = 0
+		sit(v, 8.0)
+		m.drift59.nos = 1.0
+		m.held[9] = "gas"
+		if nitro:
+			m.held[8] = "nitro"
+		await wait(90)
+		fast.append([m.speed, m.drift59.nos, m.drift59.flame_node.visible])
+		away(v)
+		await wait(2)
+	check("nitro pushes hard and uses up the bottle", fast[1][0] > fast[0][0] + 5.0 and fast[1][1] < 0.75 and fast[1][2] and not fast[0][2], fast)
+	m.drift59.nos = 0.2
+
+func panel():
+	var D = m.dash59
+	clear()
+	var v := put("coupe", Vector3(-318, 0, 61), 0.0)
+	await wait(3)
+	sit(v, 6.0)
+	await wait(3)
+	check("the dashboard shows in a car", D.on and D.visible and not m.base.visible)
+	m._input(finger(3, D.arrow_at(-1), true))
+	await wait(20)
+	var left: float = m.joy.x
+	m._input(swipe(3, D.arrow_at(1), Vector2(150, 0)))
+	await wait(40)
+	var right: float = m.joy.x
+	m._input(finger(3, D.arrow_at(1), false))
+	await wait(20)
+	check("arrows steer, also when the thumb slides over, and let go", left < -0.9 and right > 0.9 and m.joy.x == 0.0, [left, right, m.joy.x])
+	var got := []
+	for e in [[D.nitro_at(), "nitro"], [D.hand_at(), "hand"], [m.gas.get_global_rect().get_center(), "gas"], [m.brake.get_global_rect().get_center(), "brake"]]:
+		m._input(finger(4, e[0], true))
+		got.append(m.held.get(4, "") == e[1])
+		m._input(finger(4, e[0], false))
+		got.append(not m.held.has(4))
+	check("nitro, handbrake and both pedals answer", not false in got, got)
+	D.arrows = false
+	await wait(2)
+	check("the stick can be chosen instead", m.base.visible and not D.press(3, D.arrow_at(-1)))
+	D.arrows = true
+	away(v)
+	await wait(3)
+	check("on foot the stick is back", m.base.visible and not D.on)

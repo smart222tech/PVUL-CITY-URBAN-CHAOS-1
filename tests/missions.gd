@@ -80,7 +80,7 @@ func run():
 	await wait(2)
 	m.toggle_car()
 	await until(func(): return m.car == null and not m.busy, 600)
-	check("gets out of the car", m.car == null and not m.busy, [m.busy, m.speed])
+	check("gets out of the car", m.car == null and not m.busy, [m.busy, m.speed, m.car.position if m.car else null, m.shop45.busy])
 	await offer("debt")
 	var deb: Node3D = ms.npcs[0].n
 	m.player.position = deb.position + Vector3(8, 0, 0)
