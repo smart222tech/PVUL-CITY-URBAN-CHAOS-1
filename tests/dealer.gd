@@ -58,6 +58,45 @@ func run():
 	var street: Array = await launch("redline", 200)
 	var top: Array = await launch("phantomx", 200)
 	check("the supercar leaves the street coupe behind, and that one a small car", top[1] > street[1] + 2.0 and street[1] > slow[1] + 2.0, [slow, street, top])
+	var muscle: Array = await launch("raven", 200)
+	var hyper: Array = await launch("volterra", 200)
+	check("the hypercar is the fastest, the compact the slowest of the catalogue", hyper[1] > top[1] and muscle[1] > slow[1] and F.CARS.vortexcity.maximum_speed < F.CARS.novara.maximum_speed, [hyper, muscle])
+	# Stage 65: air
+	var A = m.air65
+	var x := put("volterra", Vector3(-209, 0, 42), 0.0)
+	await wait(3)
+	sit(x, 32.0)
+	A.begin(x, 32.0, false, 0.016)
+	var d1: float = A.down
+	A.begin(x, 16.0, false, 0.016)
+	check("the wing presses with the square of the speed", d1 > 0.09 and absf(d1 / maxf(A.down, 0.001) - 4.0) < 0.1, [d1, A.down])
+	for i in 30:
+		A.begin(x, 32.0, true, 0.016)
+	check("the tail stands up under braking and holds", A.flap > 0.95 and A.stop(32.0) > 5.0 and A.down > d1, [A.flap, A.stop(32.0)])
+	var flap = null
+	for n in x.get_children():
+		if "flap" in n and n.flap:
+			flap = n
+	check("one can see it", flap != null)
+	var flat_z: Transform3D = flap.flap.transform
+	flap.lift_flap(1.0)
+	var fb: AABB = flap.flap.get_aabb()
+	var front_edge := Vector3(fb.get_center().x, fb.end.y, fb.end.z)
+	check("its front edge rises", (flap.flap.transform * front_edge).y > (flat_z * front_edge).y + 0.15, [(flat_z * front_edge).y, (flap.flap.transform * front_edge).y])
+	away(x)
+	# in the wake of a bus
+	var y := put("redline", Vector3(-209, 0, 42), 0.0)
+	var big := put("bus", Vector3(-209, 0, 29), 0.0)
+	await wait(3)
+	sit(y, 24.0)
+	check("nothing in front, nothing to gain", A.wake(y, 24.0) == 0.0)
+	m.life.traffic.append({"b": big})
+	var w: float = A.wake(y, 24.0)
+	m.life.traffic.pop_back()
+	check("behind a bus the air helps", w > 0.5, w)
+	away(y)
+	away(big)
+	await wait(3)
 	# the showroom
 	m.money.cash = 30000
 	m.money.cars = []
