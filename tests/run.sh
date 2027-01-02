@@ -4,7 +4,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 GAME="$(cd "$1" && pwd)"; shift
-TESTS=("$@"); [ ${#TESTS[@]} -gt 0 ] || TESTS=(missions destruction saves interface start fire drive action water health salon)
+TESTS=("$@"); [ ${#TESTS[@]} -gt 0 ] || TESTS=(missions destruction saves interface start fire drive action water health salon dealer)
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
 one() {

@@ -116,6 +116,7 @@ func run():
 			if e.state != "down":
 				m.player.position = e.n.position + Vector3(0, 0, 0.5)
 				m.busy = false
+				m.health61.hp = 100.0      # three against one can also be lost, that is not the question here
 				ms.hit(m.player.position, Vector3.FORWARD, 2.4, -1.0)
 				await wait(5)
 				break
