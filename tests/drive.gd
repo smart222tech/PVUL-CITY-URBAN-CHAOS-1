@@ -41,8 +41,19 @@ func weight():
 
 func jumps():
 	var c := Vector3(-239.5, 0, 30)
+	# nothing may stand on the run-up
+	for o in m.cars.duplicate():
+		if absf(o.position.x - (c.x - 12)) < 4.0 and o.position.z > c.z and o.position.z < c.z + 30.0:
+			away(o)
+	# passing close by is no crash, and a bicycle does not push a car aside
+	var near := put("sedan", c + Vector3(-9.2, 0, 15), 0.0)
 	var v := put("coupe", c + Vector3(-12, 0, 21), 0.0)
+	await wait(2)
 	sit(v, 17.0)
+	await wait(20)
+	check("passing another car without touching it is no crash", m.kick.length() < 0.1 and v.get_meta("hp", 100.0) > 99.0, [m.kick, v.get_meta("hp", 100.0)])
+	m.cars.erase(near)
+	near.queue_free()
 	m.held[9] = "gas"
 	var top := 0.0
 	var air := 0

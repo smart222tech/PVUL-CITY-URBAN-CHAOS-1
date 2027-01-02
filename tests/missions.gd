@@ -79,12 +79,13 @@ func run():
 	m.speed = 0
 	await wait(2)
 	m.toggle_car()
-	await wait(80)
+	await until(func(): return m.car == null and not m.busy, 600)
+	check("gets out of the car", m.car == null and not m.busy, [m.busy, m.speed])
 	await offer("debt")
 	var deb: Node3D = ms.npcs[0].n
 	m.player.position = deb.position + Vector3(8, 0, 0)
 	await wait(20)
-	check("debtor runs away", ms.step == "catch_debtor", ms.step)
+	check("debtor runs away", ms.step == "catch_debtor", [ms.step, m.player.position, deb.position, m.car, m.busy])
 	m.player.position = deb.position + Vector3(0, 0, 0.5)
 	check("debtor can be hit", ms.hit(m.player.position, Vector3.FORWARD, 2.4, -1.0))
 	await wait(150)
