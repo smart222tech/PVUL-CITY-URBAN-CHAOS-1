@@ -8,6 +8,8 @@ func run():
 	await aiming()
 	await carrying()
 	await reflexes()
+	await arsenal()
+	await tyres()
 	await workshop()
 	await world()
 
@@ -96,6 +98,125 @@ func aiming():
 	await wait(2)
 	check("or done", m.money.nades == 1, m.money.nades)
 	await wait(200)
+
+# Stage 58: more weapons, kinds of grenades, the wheel, flat tyres
+func arsenal():
+	m.slowmo39.enabled = false
+	var M = m.money
+	var at := Vector3(-317.0, 0, 20)
+	m.player.position = at
+	m.player.rotation.y = 0.0
+	m.yaw = 0.0
+	m.pitch = 0.0
+	M.cash = 20000
+	for g in ["revolver", "rifle", "sniper", "launcher"]:
+		M.owned.erase(g)
+		var had: int = M.cash
+		var bought: bool = M.shop_buy(g) and g in M.owned and M.cash == had - M.GUNS[g][0]
+		M.weapon = g
+		M.clip[g] = M.AMMO[g].mag
+		await wait(30)
+		var shots: int = m.sight45.shots
+		M.shoot()
+		await wait(2)
+		check("%s: bought, in the hand, fires" % g, bought and m.gunplay.gun != null and m.gunplay.gun.visible and m.sight45.shots > shots and M.clip[g] == M.AMMO[g].mag - 1, [bought, m.gunplay.gun, M.clip[g]])
+	M.weapon = "sniper"
+	m.aim = true
+	await wait(40)
+	check("the sniper rifle aims through its scope", m.cam45.scope and m.cam.fov < 12.0 and not m.gunplay.gun.visible, [m.cam45.scope, m.cam.fov])
+	m.aim = false
+	await wait(30)
+	# kinds of grenades
+	for k in ["fire_bottle", "smoke", "sticky"]:
+		M.bag[k] = 0
+		M.buy_nades(k)
+	check("three of each kind", M.count("fire_bottle") == 3 and M.count("smoke") == 3 and M.count("sticky") == 3, M.bag)
+	var fires := func(): return m.fire44.fires.filter(func(f): return not f.free and f.hot and f.left > 0.0).size()
+	var burning: int = fires.call()
+	M.grenade = "fire_bottle"
+	M.charge = 0.3
+	M.throw()
+	await until(func(): return fires.call() > burning, 200)
+	check("a fire bottle breaks and burns", fires.call() > burning and M.count("fire_bottle") == 2, [burning, fires.call()])
+	M.grenade = "smoke"
+	M.charge = 0.0
+	M.throw()
+	await until(func(): return M.clouds.size() > 0, 200)
+	check("smoke makes a cloud", M.clouds.size() > 0)
+	if M.clouds.size() > 0:
+		m.player.position = Vector3(M.clouds[0][0].x, 0, M.clouds[0][0].z)
+		check("and hides who stands in it", M.hidden())
+	m.player.position = at + Vector3(0, 0, 14)
+	check("but nobody else", not M.hidden())
+	# a sticky one rides along
+	var v := put("sedan", at + Vector3(0, 0, 10.0), PI / 2)
+	await wait(5)
+	var g = M.Nade.new()
+	g.kind = "sticky"
+	g.position = at + Vector3(0, 1.0, 13.0)
+	g.vel = Vector3(0, 0.5, -14)
+	m.add_child(g)
+	await wait(40)
+	var stuck: bool = is_instance_valid(g) and g.on == v
+	v.position.x += 3.0
+	await wait(3)
+	check("a sticky bomb holds on to a car and rides along", stuck and absf(g.global_position.x - v.global_position.x) < 2.6, stuck)
+	if is_instance_valid(g):
+		g.queue_free()
+	away(v)
+	# the wheel: hold the card, pull, let go
+	M.owned = ["fist", "pistol", "rifle"]
+	M.weapon = "fist"
+	M.bag = {"fire_bottle": 2, "smoke": 0, "sticky": 0}
+	M.nades = 1
+	var H = m.hud2
+	var c: Vector2 = H.card.get_global_rect().get_center()
+	H._input(finger(6, c, true))
+	H._input(finger(6, c, false))
+	check("a short tap takes the next weapon", M.weapon == "pistol" and not H.wheel.visible, M.weapon)
+	H._input(finger(6, c, true))
+	await wait(30)
+	check("holding the card opens the wheel", H.wheel.visible and H.wheel.slots.size() == 5, H.wheel.slots)
+	var way := Vector2.from_angle(-PI / 2 + TAU / 5 * 4)
+	H._input(swipe(6, c + way * 80.0, way * 80.0))
+	H._input(finger(6, c + way * 80.0, false))
+	check("pulled to the fire bottles and let go", M.grenade == "fire_bottle" and not H.wheel.visible and M.weapon == "pistol", [M.grenade, M.weapon])
+	M.bag = {"fire_bottle": 0, "smoke": 0, "sticky": 0}
+	M.grenade = "grenade"
+
+func tyres():
+	m.slowmo39.enabled = false
+	var T = m.tyres58
+	var v := put("sedan", Vector3(-317, 0, 40), 0.0)
+	await wait(5)
+	var w: Array = T.wheels_of(v)
+	var at: Vector3 = w[0].global_position + v.global_basis.x * signf(v.to_local(w[0].global_position).x) * 0.15
+	m.sight45.strike({"what": "car", "who": v, "at": at}, Vector3(1, 0, 0), "pistol")
+	check("a shot at a wheel makes it flat and no dent", T.flats(v) == [0] and v.get_meta("hp", 100.0) > 99.0, [T.flats(v), v.get_meta("hp", 100.0)])
+	m.sight45.strike({"what": "car", "who": v, "at": v.global_position + Vector3(0, 1.0, 0)}, Vector3(1, 0, 0), "pistol")
+	check("a shot at the body does not", T.flats(v) == [0] and v.get_meta("hp", 100.0) < 99.0)
+	away(v)
+	await wait(2)
+	var off := []
+	for flat in [false, true]:
+		clear()
+		v = put("sedan", Vector3(-318, 0, 61), -PI / 2)
+		await wait(3)
+		sit(v, 14.0)
+		if flat:
+			T.burst(v, 0)
+			v.set_meta("flat_way", 125.0)
+		m.held[9] = "gas"
+		await wait(100)
+		off.append([absf(wrapf(v.rotation.y + PI / 2, -PI, PI)), m.speed, T.bare(v).size()])
+		if flat:
+			check("driven on, only the rim is left", T.bare(v) == [0] and T.wheels_of(v)[0].has_meta("whole"), T.bare(v))
+			m.shop45.fix(v)
+			await wait(2)
+			check("the workshop mends it", T.flats(v).is_empty() and T.bare(v).is_empty() and not T.wheels_of(v)[0].has_meta("whole"))
+		away(v)
+		await wait(2)
+	check("a flat pulls to its side and is slower", off[1][0] > off[0][0] + 0.06 and off[1][1] < off[0][1] - 0.5, off)
 
 # Stage 57: bodies with reflexes
 func reflexes():
