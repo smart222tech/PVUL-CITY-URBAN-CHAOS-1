@@ -7,6 +7,7 @@ func run():
 	await camera()
 	await aiming()
 	await carrying()
+	await reflexes()
 	await workshop()
 	await world()
 
@@ -95,6 +96,63 @@ func aiming():
 	await wait(2)
 	check("or done", m.money.nades == 1, m.money.nades)
 	await wait(200)
+
+# Stage 57: bodies with reflexes
+func reflexes():
+	m.slowmo39.enabled = false
+	var at := Vector3(-317.0, 0, 9)
+	m.player.position = at + Vector3(0, 0, -5)
+	m.car = null
+	var w = m.life.peds[2]
+	var p = w.p.get_meta("person")
+	await ready_at(w, at)
+	check("a shove starts a body with reflexes", m.money.stagger(w, Vector3(0, 0.2, 2.2)) and p.doll != null and p.doll.mood == 0)
+	var d = p.doll
+	var n := 0
+	while p.doll != null and n < 300:
+		await wait(1)
+		n += 1
+	check("they step and keep their balance", d.steady and d.steps > 0 and not "fall" in d.path, [d.path, d.steps, n])
+	await wait(40)
+	check("and go on on their own feet", w.get("down", 0.0) <= 0.0 and not p.dead and p.lying.is_empty(), [w.get("down", 0.0), p.dead])
+	await ready_at(w, at)
+	m.sight45.strike({"what": "ped", "who": w, "at": at + Vector3(0.05, 0.5, -0.1)}, Vector3(0, 0, 1), "pistol")
+	d = p.doll
+	await until(func(): return p.doll == null, 400)
+	check("a shot leg gives way, hands first", d.bad != 0 and d.path == ["stagger", "fall", "down"] and d.braced, [d.bad, d.path, d.braced])
+	await until(func(): return not p.dead, 300)
+	check("and they limp afterwards", p.limp > 0.0 and p.limp_leg == d.bad, [p.limp, p.limp_leg])
+	await until(func(): return p.lying.is_empty(), 200)
+	p.limp = 0.0
+	await ready_at(w, at)
+	m.money.knock(w, Vector3(0, 0, 1), 6.0)
+	await wait(50)
+	d = p.doll
+	var hips: Vector3 = d.pos[0]
+	var got: Dictionary = m.sight45.trace(hips + Vector3(0, 1.2, -2.5), (hips - hips - Vector3(0, 1.2, -2.5)).normalized(), 30.0)
+	check("a lying body can be hit", got.what == "body" and got.who == d, got.what)
+	var old: Vector3 = d.speed_of(0)
+	d.blow(hips, Vector3(0, 0, 5))
+	check("and the bullet pushes it", d.speed_of(0).z - old.z > 4.0, d.speed_of(0) - old)
+	await until(func(): return p.doll == null, 500)
+	check("nobody stays in the list", not d in m.sight45.Alive.all)
+
+func ready_at(w: Dictionary, at: Vector3):
+	var p = w.p.get_meta("person")
+	p.dead = false
+	for i in 100:
+		w.b = at
+		w.c = Vector3.ZERO
+		w.down = 0.0
+		w.soft = 0.0
+		w.talk = 0.0
+		w.panic = 0.0
+		w.erase("cower")
+		w.erase("chat")
+		w.p.position = at
+		w.p.rotation = Vector3.ZERO
+		await wait(1)
+	p.position = Vector3.ZERO
 
 # Stage 56: lift, carry, put down, throw
 func carrying():
