@@ -6,6 +6,7 @@ func run():
 	clear()
 	await camera()
 	await aiming()
+	await carrying()
 	await workshop()
 	await world()
 
@@ -94,6 +95,58 @@ func aiming():
 	await wait(2)
 	check("or done", m.money.nades == 1, m.money.nades)
 	await wait(200)
+
+# Stage 56: lift, carry, put down, throw
+func carrying():
+	var C: Node = m.carry56
+	var P: Node = m.props30
+	m.life.wanted = 0
+	m.player.position = Vector3(-318, 0, 20)
+	m.player.rotation.y = 0.0
+	m.money.weapon = "pistol"
+	await wait(5)
+	var b: RigidBody3D = P.spawn("chair", Vector3(-318, 0, 19))
+	await wait(45)
+	check("a thing in front can be taken", C.candidate() == b and C.btn.visible, C.candidate())
+	var spot: Vector2 = C.btn.get_global_rect().get_center()
+	C._input(finger(6, spot, true))
+	await wait(50)
+	check("it is in the hands, the gun is not", C.item == b and m.money.weapon == "fist" and b.global_position.y > 0.9, b.global_position)
+	var was: Vector3 = m.player.position
+	m.joy = Vector2(0, -1)
+	await wait(40)
+	m.joy = Vector2.ZERO
+	await wait(20)
+	check("and comes along", m.player.position.distance_to(was) > 1.5 and b.global_position.distance_to(m.player.position) < 1.7, m.player.position)
+	C._input(finger(6, spot, true))
+	await wait(60)
+	check("put down in front, gun back", C.item == null and b.global_position.y < 0.6 and m.money.weapon == "pistol", [b.global_position, m.money.weapon])
+	C.lift(b)
+	await wait(45)
+	var w = m.life.peds.filter(func(x): return x.get("down", 0.0) <= 0.0)[0]
+	var f: Vector2 = m.money.fire.get_global_rect().get_center()
+	m.money._input(finger(7, f, true))
+	await wait(30)
+	check("the arc shows where it will fly", m.money.arc[3].visible)
+	var aim: Vector3 = C.arc_point(0.9) * Vector3(1, 0, 1)
+	w.p.position = aim
+	m.money._input(finger(7, f, false))
+	for i in 90:
+		if w.get("down", 0.0) <= 0.0:
+			w.p.position = aim
+		await wait(1)
+	check("thrown, it knocks somebody over", C.item == null and w.get("down", 0.0) > 0.0, w.get("down", 0.0))
+	m.life.wanted = 0
+	C.lift(b)
+	if C.item == null:
+		m.player.position = b.global_position * Vector3(1, 0, 1) + Vector3(0, 0, 1)
+		await wait(30)
+		C.lift(b)
+	m.busy = true
+	await wait(3)
+	m.busy = false
+	check("arrest and boarding let it fall", C.item == null and not b.has_meta("held") and not b.freeze)
+	m.life.wanted = 0
 
 func workshop():
 	m.life.wanted = 0
