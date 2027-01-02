@@ -12,6 +12,7 @@ func run():
 	await doors()
 	await bike()
 	await breaking()
+	await wheels()
 
 func weight():
 	var took := {}
@@ -329,3 +330,82 @@ func panel():
 	away(v)
 	await wait(3)
 	check("on foot the stick is back", m.base.visible and not D.on)
+
+# Stage 62: weight that moves, and every wheel on its own piece of ground
+func one(kind: String, at: Vector3, v0: float, pedal: String, x: float, n: int) -> Dictionary:
+	clear()
+	var v := put(kind, at, 0.0)
+	await wait(2)
+	v.collision_mask = 0
+	v.collision_layer = 0
+	sit(v, v0)
+	var C = m.chassis62
+	var r := {"spin": 0.0, "lean": 0.0, "shift": Vector2.ZERO, "front": 1.0, "rear": 1.0, "over": false, "wheels": C.load}
+	for i in n:
+		if pedal != "":
+			m.held[9] = pedal
+		m.joy.x = x
+		await wait(1)
+		r.spin = maxf(r.spin, C.spin)
+		r.lean = maxf(r.lean, absf(C.lean))
+		if C.shift.length() > r.shift.length():
+			r.shift = C.shift
+			r.front = C.front
+			r.rear = C.rear
+			r.wheels = C.load.duplicate()
+		if C.going_over:
+			r.over = true
+			break
+	r.room = v.global_position.distance_to(at)
+	r.turn = wrapf(v.rotation.y, -PI, PI)
+	r.v = v
+	m.joy = Vector2.ZERO
+	m.held.clear()
+	if not r.over:
+		away(v)
+	await wait(2)
+	return r
+
+func wheels():
+	m.slowmo39.enabled = false
+	m.weather59.mode = "dry"
+	m.weather59.wet = 0.0
+	m.life.set_physics_process(false)
+	var road := Vector3(-60, 0, 84)
+	var a := await one("sedan", road, 15.0, "brake", 0.0, 50)
+	check("braking presses the front wheels down", a.shift.x > 0.2 and a.front > a.rear and a.wheels[0] > a.wheels[2] * 1.8, a)
+	var b := await one("coupe", road, 0.0, "gas", 0.0, 60)
+	check("gas presses the rear down, and they spin at first", b.shift.x < -0.1 and b.wheels[2] > b.wheels[0] and b.spin > 0.3, b)
+	var c := await one("sedan", road, 15.0, "", 0.7, 40)
+	check("a bend to the right presses the left wheels", c.shift.y < -0.2 and c.wheels[0] > c.wheels[1] * 1.5 and c.lean < 0.02, c)
+	m.weather59.mode = "rain"
+	m.weather59.wet = 1.0
+	var w := await one("sedan", road, 20.0, "brake", 0.0, 75)
+	m.weather59.mode = "dry"
+	m.weather59.wet = 0.0
+	var d := await one("sedan", road, 20.0, "brake", 0.0, 75)
+	check("a wet road needs more room to stop", w.room > d.room + 1.0, [w.room, d.room])
+	# two wheels beside the autobahn: it pulls that way
+	var C = m.chassis62
+	var edge := Vector3(-322.0 + 5.4, 0, 52)
+	var e := await one("sedan", edge, 16.0, "brake", 0.0, 40)
+	check("half on the grass it turns to that side", e.turn < -0.008, e.turn)
+	# tall and short
+	var s := await one("coupe", road, 17.0, "gas", 1.0, 130)
+	check("a low car stays on its wheels", s.lean < 0.02 and not s.over, s)
+	var t := await one("truck", road, 17.0, "gas", 1.0, 110)
+	check("a truck lifts its inner wheels", t.lean > 0.04 or t.over, t)
+	if t.over:
+		C.going_over = false
+		away(t.v)
+	var open := Vector3(-250, 0, 120)
+	m.health61.hp = 100.0
+	var o := await one("ambulance", open, 17.0, "gas", 1.0, 260)
+	check("an ambulance goes over in a mad bend", o.over and C.going_over and m.car == o.v, o)
+	check("it comes to rest", await until(func(): return not C.going_over, 900), o.v.global_position)
+	await wait(3)
+	check("the driver is hurt and out, or goes on", m.health61.hp < 100.0 and (m.car == null) == o.v.has_meta("flipped"), [m.health61.hp, m.car, o.v.has_meta("flipped")])
+	check("and can act again", await until(func(): return not m.busy, 400))
+	m.car = null
+	away(o.v)
+	m.life.set_physics_process(true)
