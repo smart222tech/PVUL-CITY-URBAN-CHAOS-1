@@ -10,6 +10,7 @@ func car_at(at: Vector3) -> Node3D:
 	return m.cars[-1]
 
 func run():
+	m.quality39.choose("high")      # a slow machine would lower the number of fires by itself
 	F = m.fire44
 	m.life.set_physics_process(false)
 	for e in m.life.traffic:
@@ -74,6 +75,8 @@ func run():
 		m.fx.explosion_effect(m.player.global_position + Vector3(12 + i % 4 * 3, 0.5, i * 2))
 		await wait(4)
 	check("many explosions stay inside the limit", F.fires.size() <= F.limit and F.booms.size() == F.BOOMS, F.fires.size())
+	m.quality39.choose("low")
+	check("a lower quality puts the surplus out", await until(func(): return F.fires.size() <= F.limit, 400), [F.fires.size(), F.limit])
 	m.player.global_position = Vector3(30, 0, 52)
 	check("every fire goes out", await until(func(): return lit() == 0, 2600), lit())
 	# signs on the houses
